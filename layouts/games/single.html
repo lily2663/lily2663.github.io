@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{- $games := .Site.Data.games.games | default slice -}}
+{{- $games := hugo.Data.games.games | default slice -}}
 <section class="games-hub container" data-games-hub>
   <div class="games-selector" role="tablist" aria-label="选择小游戏">
     {{- range $idx, $g := $games }}
