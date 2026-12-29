@@ -1,12 +1,6 @@
-// Authentic Wuthering Waves "Lahai-Roi Blocks" (拉海洛方块 · 无尽模式)
-// 8x8 Drag-and-Drop / Click-to-Place Block-Breaker with Official Game Assets & Local BGM
-// Rules faithfully matched to Wuthering Waves 3.8 Turnabout & 3.2 Classic + Game8 Guide:
-// - 8x8 grid, 3 random polyomino blocks per set; next set spawns ONLY after all 3 are placed
-// - Full row (horizontal) OR full column (vertical) clears simultaneously
-// - Multi-line clears & consecutive placement combos multiply points
-// - 3.8 Turnabout allows rotating blocks (R / Right-click / Rotate button); 3.2 Classic disables rotation
-// - Damaged Data Blocks (Color 00 gray tiles): cannot be cleared, DO count as filled cells in rows/cols
-// - Endless mode until board is jammed (no remaining piece fits anywhere); 9999 pts「第1511行」milestone
+// Lahai-Roi Blocks (拉海洛方块 · 无尽模式) + Games Arcade Hub Controller
+// - 8x8 drag-and-drop & click-to-place block puzzle with local sprites & BGM (《方块的世界》)
+// - Bulletproof PJAX & instant mount via MutationObserver + lily:page-ready + shared sprite cache
 
 (() => {
   if (window.__lilyLahaiV2Bound) return;
@@ -15,34 +9,33 @@
   const GRID = 8;
   const CELL = 56; // 8 * 56 = 448px crisp HiDPI board
   const ASSET_BASE = '/assets/games/lahai-blocks/';
+  const DEFAULT_BGM = '/assets/audio/world-in-blocks.mp3';
   const BEST_KEY = 'lily-lahai-endless-best-v2';
 
-  // Official fallback fill colors while PNG sprites load
   const FALLBACK_COLORS = ['#6b7480', '#45c7b5', '#58b4eb', '#e8cf94', '#a78bfa', '#f2788f', '#52d69a'];
 
-  // Authentic polyomino pool (with realistic weights — 1x1 is rare just like the real game!)
   const SHAPE_POOL = [
-    { w: 2,  m: [[1]] },                                 // 1x1 (rare!)
-    { w: 7,  m: [[1, 1]] },                              // 1x2
-    { w: 7,  m: [[1], [1]] },                            // 2x1
-    { w: 9,  m: [[1, 1, 1]] },                           // 1x3
-    { w: 9,  m: [[1], [1], [1]] },                       // 3x1
-    { w: 8,  m: [[1, 1, 1, 1]] },                        // 1x4
-    { w: 8,  m: [[1], [1], [1], [1]] },                  // 4x1
-    { w: 4,  m: [[1, 1, 1, 1, 1]] },                     // 1x5
-    { w: 4,  m: [[1], [1], [1], [1], [1]] },             // 5x1
-    { w: 10, m: [[1, 1], [1, 1]] },                      // 2x2
-    { w: 6,  m: [[1, 1, 1], [1, 1, 1]] },                // 2x3
-    { w: 6,  m: [[1, 1], [1, 1], [1, 1]] },              // 3x2
-    { w: 5,  m: [[1, 1, 1], [1, 1, 1], [1, 1, 1]] },     // 3x3
-    { w: 8,  m: [[1, 0], [1, 1]] },                      // small L
-    { w: 8,  m: [[0, 1], [1, 1]] },                      // small J
-    { w: 7,  m: [[1, 0, 0], [1, 1, 1]] },                // L
-    { w: 7,  m: [[0, 0, 1], [1, 1, 1]] },                // J
-    { w: 6,  m: [[1, 0, 0], [1, 0, 0], [1, 1, 1]] },     // big 3x3 corner L
-    { w: 7,  m: [[0, 1, 0], [1, 1, 1]] },                // T
-    { w: 6,  m: [[0, 1, 1], [1, 1, 0]] },                // S
-    { w: 6,  m: [[1, 1, 0], [0, 1, 1]] },                // Z
+    { w: 2,  m: [[1]] },
+    { w: 7,  m: [[1, 1]] },
+    { w: 7,  m: [[1], [1]] },
+    { w: 9,  m: [[1, 1, 1]] },
+    { w: 9,  m: [[1], [1], [1]] },
+    { w: 8,  m: [[1, 1, 1, 1]] },
+    { w: 8,  m: [[1], [1], [1], [1]] },
+    { w: 4,  m: [[1, 1, 1, 1, 1]] },
+    { w: 4,  m: [[1], [1], [1], [1], [1]] },
+    { w: 10, m: [[1, 1], [1, 1]] },
+    { w: 6,  m: [[1, 1, 1], [1, 1, 1]] },
+    { w: 6,  m: [[1, 1], [1, 1], [1, 1]] },
+    { w: 5,  m: [[1, 1, 1], [1, 1, 1], [1, 1, 1]] },
+    { w: 8,  m: [[1, 0], [1, 1]] },
+    { w: 8,  m: [[0, 1], [1, 1]] },
+    { w: 7,  m: [[1, 0, 0], [1, 1, 1]] },
+    { w: 7,  m: [[0, 0, 1], [1, 1, 1]] },
+    { w: 6,  m: [[1, 0, 0], [1, 0, 0], [1, 1, 1]] },
+    { w: 7,  m: [[0, 1, 0], [1, 1, 1]] },
+    { w: 6,  m: [[0, 1, 1], [1, 1, 0]] },
+    { w: 6,  m: [[1, 1, 0], [0, 1, 1]] },
   ];
   const TOTAL_WEIGHT = SHAPE_POOL.reduce((s, p) => s + p.w, 0);
 
@@ -69,27 +62,38 @@
     return [[1, 1], [1, 1]];
   }
 
-  // Preload official Wuthering Waves textures once
-  const sprites = { bg: {}, icon: {}, ready: false };
-  function loadSprites(onLoad) {
-    if (sprites.ready) { onLoad(); return; }
-    let left = 14;
-    const done = () => {
-      left--;
-      if (left <= 0) { sprites.ready = true; onLoad(); }
-    };
-    for (let i = 0; i <= 6; i++) {
-      const id = String(i).padStart(2, '0');
-      const bgImg = new Image();
-      bgImg.onload = done; bgImg.onerror = done;
-      bgImg.src = `${ASSET_BASE}SP_ItemColor${id}Bg.png`;
-      sprites.bg[i] = bgImg;
+  // Idempotent shared sprite cache with incremental per-image redraw notifications
+  const sprites = { bg: {}, icon: {}, started: false, listeners: new Set(), raf: 0 };
+  function notifySprites() {
+    if (sprites.raf) return;
+    sprites.raf = requestAnimationFrame(() => {
+      sprites.raf = 0;
+      sprites.listeners.forEach((fn) => { try { fn(); } catch {} });
+    });
+  }
+  function ensureSprites(onTick) {
+    if (onTick) sprites.listeners.add(onTick);
+    if (!sprites.started) {
+      sprites.started = true;
+      for (let i = 0; i <= 6; i++) {
+        const id = String(i).padStart(2, '0');
+        const bgImg = new Image();
+        bgImg.decoding = 'async';
+        bgImg.onload = notifySprites;
+        bgImg.onerror = notifySprites;
+        bgImg.src = `${ASSET_BASE}SP_ItemColor${id}Bg.png`;
+        sprites.bg[i] = bgImg;
 
-      const icImg = new Image();
-      icImg.onload = done; icImg.onerror = done;
-      icImg.src = `${ASSET_BASE}SP_ItemColor${id}Icon.png`;
-      sprites.icon[i] = icImg;
+        const icImg = new Image();
+        icImg.decoding = 'async';
+        icImg.onload = notifySprites;
+        icImg.onerror = notifySprites;
+        icImg.src = `${ASSET_BASE}SP_ItemColor${id}Icon.png`;
+        sprites.icon[i] = icImg;
+      }
     }
+    notifySprites();
+    return () => { if (onTick) sprites.listeners.delete(onTick); };
   }
 
   function drawTile(ctx, x, y, size, colorIdx, alpha = 1) {
@@ -118,7 +122,6 @@
     enabled: true,
     volume: 0.45,
     bgm: null,
-    bgmWanted: false,
     ensureCtx() {
       if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
         this.ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -153,7 +156,11 @@
         tone(175, 0.36, 'sawtooth', 0.08, 0.16);
       }
     },
-    startBgm(url, statusEl) {
+    syncUi(playing, statusEl, cardEl, label) {
+      if (cardEl) cardEl.classList.toggle('is-playing', Boolean(playing));
+      if (statusEl && label) statusEl.textContent = label;
+    },
+    startBgm(url, statusEl, cardEl) {
       if (!url) return;
       if (!this.bgm || this.bgm.dataset.src !== url) {
         this.stopBgm();
@@ -163,23 +170,21 @@
         a.dataset.src = url;
         this.bgm = a;
       }
-      this.bgmWanted = true;
       this.bgm.play()
-        .then(() => { if (statusEl) statusEl.textContent = '播放中'; })
-        .catch(() => { if (statusEl) statusEl.textContent = '点击播放开启原版 BGM'; });
+        .then(() => this.syncUi(true, statusEl, cardEl, '播放中'))
+        .catch(() => this.syncUi(false, statusEl, cardEl, '点击播放'));
     },
-    toggleBgm(url, statusEl) {
+    toggleBgm(url, statusEl, cardEl) {
       if (this.bgm && !this.bgm.paused) {
         this.bgm.pause();
-        this.bgmWanted = false;
-        if (statusEl) statusEl.textContent = '已暂停';
+        this.syncUi(false, statusEl, cardEl, '已暂停');
       } else {
-        this.startBgm(url, statusEl);
+        this.startBgm(url, statusEl, cardEl);
       }
     },
-    stopBgm() {
+    stopBgm(statusEl, cardEl) {
       if (this.bgm) { this.bgm.pause(); this.bgm.currentTime = 0; }
-      this.bgmWanted = false;
+      this.syncUi(false, statusEl, cardEl, '待机');
     },
     setVolume(v) {
       this.volume = Math.max(0, Math.min(1, v));
@@ -189,11 +194,37 @@
 
   let activeCleanup = null;
 
+  function initGamesHub() {
+    const hub = document.querySelector('[data-games-hub]');
+    if (!hub || hub.dataset.bound === '1') return;
+    hub.dataset.bound = '1';
+    const tabs = [...hub.querySelectorAll('[data-game-select]')];
+    const panels = [...hub.querySelectorAll('[data-game-panel]')];
+    const select = (id) => {
+      tabs.forEach((t) => {
+        const active = t.dataset.gameSelect === id;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((p) => {
+        const active = p.dataset.gamePanel === id;
+        p.hidden = !active;
+        if (active) {
+          const iframe = p.querySelector('iframe[data-lazy-src]');
+          if (iframe && !iframe.src) iframe.src = iframe.dataset.lazySrc;
+        }
+      });
+      document.dispatchEvent(new CustomEvent('lily:game-switched', { detail: { id } }));
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.gameSelect)));
+  }
+
   function mountLahai(root) {
     if (!root || root.dataset.mounted === '1') return;
     root.dataset.mounted = '1';
 
     const boardCanvas = root.querySelector('[data-lb-board]');
+    if (!boardCanvas) return;
     const ctx = boardCanvas.getContext('2d');
     const slotEls = [0, 1, 2].map((i) => root.querySelector(`[data-lb-slot="${i}"]`));
     const pieceCanvases = [0, 1, 2].map((i) => root.querySelector(`[data-lb-piece="${i}"]`));
@@ -213,21 +244,23 @@
     const overEl = root.querySelector('[data-lb-gameover]');
     const overSummary = root.querySelector('[data-lb-gameover-summary]');
     const bgmStatus = root.querySelector('[data-lb-bgm-status]');
-    const bgmUrl = root.dataset.bgmUrl || '/assets/audio/solaris-cubes.mp3';
+    const bgmCard = root.querySelector('[data-lb-bgm-card]');
+    const volVal = root.querySelector('[data-lb-vol-val]');
+    const bgmUrl = root.dataset.bgmUrl || DEFAULT_BGM;
 
     const state = {
-      mode: root.dataset.defaultMode || 'reversal', // 'reversal' | 'classic'
+      mode: root.dataset.defaultMode || 'reversal',
       damagedCount: 0,
-      board: [], // 0 = empty, -1 = damaged gray block (Color 00), 1..6 = colored block
-      tray: [null, null, null], // { m, color, used }
+      board: [],
+      tray: [null, null, null],
       selected: -1,
-      hoverCell: null, // { r, c } top-left placement cell
-      dragging: null,  // { idx, ghostEl, pointerId }
+      hoverCell: null,
+      dragging: null,
       score: 0,
       clears: 0,
       combo: 0,
       maxCombo: 0,
-      burstCells: [], // { r, c, color, life }
+      burstCells: [],
       burstRaf: 0,
       bgmAutoStarted: false,
       gameOver: false,
@@ -278,11 +311,9 @@
     const spawnTray = () => {
       for (let i = 0; i < 3; i++) {
         let m = pickRandomShape();
-        // Gentle fairness guard: ensure at least the 1st piece of a fresh tray can fit if board has space
         if (i === 0) {
           for (let tries = 0; tries < 10; tries++) {
-            const testPiece = { m, color: 1, used: false };
-            if (canPieceFitAnywhere(testPiece)) break;
+            if (canPieceFitAnywhere({ m, color: 1, used: false })) break;
             m = pickRandomShape();
           }
         }
@@ -347,6 +378,7 @@
         const piece = state.tray[i];
         const slotEl = slotEls[i];
         const pCanvas = pieceCanvases[i];
+        if (!slotEl || !pCanvas) continue;
         const pCtx = pCanvas.getContext('2d');
         pCtx.clearRect(0, 0, 112, 112);
 
@@ -370,21 +402,19 @@
     };
 
     const renderBoard = () => {
-      ctx.fillStyle = '#0a0f16';
+      ctx.fillStyle = '#090e15';
       ctx.fillRect(0, 0, GRID * CELL, GRID * CELL);
 
-      // Subtle 8x8 tile slots
       for (let r = 0; r < GRID; r++) {
         for (let c = 0; c < GRID; c++) {
-          ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.022)';
+          ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(255,255,255,0.036)' : 'rgba(255,255,255,0.02)';
           ctx.fillRect(c * CELL + 2, r * CELL + 2, CELL - 4, CELL - 4);
-          ctx.strokeStyle = 'rgba(69, 199, 181, 0.12)';
+          ctx.strokeStyle = 'rgba(69, 199, 181, 0.13)';
           ctx.lineWidth = 1;
           ctx.strokeRect(c * CELL + 2.5, r * CELL + 2.5, CELL - 5, CELL - 5);
         }
       }
 
-      // Existing placed tiles & Damaged Data Blocks
       for (let r = 0; r < GRID; r++) {
         for (let c = 0; c < GRID; c++) {
           const val = state.board[r][c];
@@ -393,7 +423,6 @@
         }
       }
 
-      // Placement preview + Highlight lines that will clear!
       const activeIdx = state.dragging ? state.dragging.idx : state.selected;
       if (activeIdx >= 0 && state.tray[activeIdx] && !state.tray[activeIdx].used && state.hoverCell) {
         const piece = state.tray[activeIdx];
@@ -401,21 +430,20 @@
         if (canPlace(piece.m, r, c)) {
           const { rows, cols } = findPreviewClears(piece.m, r, c);
           if (rows.length || cols.length) {
-            ctx.fillStyle = 'rgba(232, 207, 148, 0.22)';
+            ctx.fillStyle = 'rgba(232, 207, 148, 0.24)';
             for (const rr of rows) ctx.fillRect(0, rr * CELL, GRID * CELL, CELL);
             for (const cc of cols) ctx.fillRect(cc * CELL, 0, CELL, GRID * CELL);
           }
           for (let y = 0; y < piece.m.length; y++) {
             for (let x = 0; x < piece.m[y].length; x++) {
               if (piece.m[y][x]) {
-                drawTile(ctx, (c + x) * CELL, (r + y) * CELL, CELL, piece.color, 0.56);
+                drawTile(ctx, (c + x) * CELL, (r + y) * CELL, CELL, piece.color, 0.58);
               }
             }
           }
         }
       }
 
-      // Crisp line-clear burst flash
       if (state.burstCells.length) {
         for (const b of state.burstCells) {
           const t = b.life / 220;
@@ -454,7 +482,7 @@
 
       if (!state.bgmAutoStarted) {
         state.bgmAutoStarted = true;
-        sfx.startBgm(bgmUrl, bgmStatus);
+        sfx.startBgm(bgmUrl, bgmStatus, bgmCard);
       }
 
       let cells = 0;
@@ -471,7 +499,6 @@
       state.hoverCell = null;
       state.score += cells * 10;
 
-      // Detect full rows and full columns (Damaged Data Blocks count as filled!)
       const fullRows = [], fullCols = [];
       for (let y = 0; y < GRID; y++) if (state.board[y].every((v) => v !== 0)) fullRows.push(y);
       for (let x = 0; x < GRID; x++) {
@@ -490,7 +517,6 @@
         for (const cc of fullCols) for (let rr = 0; rr < GRID; rr++) clearSet.add(`${rr},${cc}`);
         for (const key of clearSet) {
           const [rr, cc] = key.split(',').map(Number);
-          // Official rule: Damaged Data Blocks (-1) CANNOT be cleared!
           if (state.board[rr][cc] > 0) {
             state.burstCells.push({ r: rr, c: cc, color: state.board[rr][cc], life: 220 });
             state.board[rr][cc] = 0;
@@ -531,7 +557,6 @@
 
     const resetGame = () => {
       state.board = Array.from({ length: GRID }, () => Array(GRID).fill(0));
-      // Place symmetric Damaged Data Blocks (Color 00) if selected
       if (state.damagedCount > 0) {
         const spots = state.damagedCount === 4
           ? [[2, 2], [2, 5], [5, 2], [5, 5]]
@@ -552,9 +577,9 @@
       renderBoard();
     };
 
-    // Convert client pointer position to centered top-left grid cell for piece `m`
     const clientToGrid = (clientX, clientY, m, touchOffsetY = 0) => {
       const rect = boardCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
       const px = ((clientX - rect.left) / rect.width) * (GRID * CELL);
       const py = ((clientY - touchOffsetY - rect.top) / rect.height) * (GRID * CELL);
       const c = Math.round(px / CELL - m[0].length / 2);
@@ -565,7 +590,7 @@
 
     const updateGhostCanvas = (ghost, piece) => {
       const rect = boardCanvas.getBoundingClientRect();
-      const dispCell = Math.round(rect.width / GRID);
+      const dispCell = Math.max(24, Math.round(rect.width / GRID));
       ghost.width = piece.m[0].length * dispCell;
       ghost.height = piece.m.length * dispCell;
       const gCtx = ghost.getContext('2d');
@@ -577,14 +602,14 @@
       }
     };
 
-    // Pointer Drag & Drop from 3-slot tray
     slotEls.forEach((slotEl, idx) => {
+      if (!slotEl) return;
       slotEl.addEventListener('pointerdown', (e) => {
         if (e.target.closest('[data-lb-rotate]')) return;
         if (e.button === 2) { e.preventDefault(); rotateSlot(idx); return; }
         const piece = state.tray[idx];
         if (!piece || piece.used || state.gameOver) return;
-        if (!state.bgmAutoStarted) { state.bgmAutoStarted = true; sfx.startBgm(bgmUrl, bgmStatus); }
+        if (!state.bgmAutoStarted) { state.bgmAutoStarted = true; sfx.startBgm(bgmUrl, bgmStatus, bgmCard); }
         e.preventDefault();
         state.selected = idx;
         sfx.play('pick');
@@ -644,7 +669,6 @@
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerCancel);
 
-    // Click-to-place fallback on board when a tray piece is selected
     boardCanvas.addEventListener('pointermove', (e) => {
       if (state.dragging || state.selected < 0) return;
       const piece = state.tray[state.selected];
@@ -668,7 +692,6 @@
       if (idx >= 0) rotateSlot(idx);
     });
 
-    // Keyboard R / Space to rotate active/selected piece
     const onKeyDown = (e) => {
       if (!root.isConnected || root.closest('[hidden]')) return;
       if (e.key === 'r' || e.key === 'R' || e.key === ' ') {
@@ -678,7 +701,6 @@
     };
     window.addEventListener('keydown', onKeyDown);
 
-    // Rotate buttons, mode switches, damaged data block switches, BGM controls
     root.querySelectorAll('[data-lb-rotate]').forEach((btn) => {
       btn.addEventListener('click', (e) => { e.stopPropagation(); rotateSlot(Number(btn.dataset.lbRotate)); });
     });
@@ -697,28 +719,39 @@
       });
     });
     root.querySelectorAll('[data-lb-restart]').forEach((btn) => btn.addEventListener('click', resetGame));
-    root.querySelector('[data-lb-bgm-toggle]')?.addEventListener('click', () => sfx.toggleBgm(bgmUrl, bgmStatus));
+    root.querySelector('[data-lb-bgm-toggle]')?.addEventListener('click', () => sfx.toggleBgm(bgmUrl, bgmStatus, bgmCard));
     root.querySelector('[data-lb-sfx-toggle]')?.addEventListener('click', (e) => {
       sfx.enabled = !sfx.enabled;
       e.currentTarget.textContent = sfx.enabled ? '音效 开' : '音效 关';
     });
-    root.querySelector('[data-lb-vol]')?.addEventListener('input', (e) => sfx.setVolume(Number(e.target.value) / 100));
+    root.querySelector('[data-lb-vol]')?.addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      sfx.setVolume(pct / 100);
+      if (volVal) volVal.textContent = `${pct}%`;
+    });
 
-    loadSprites(() => { renderBoard(); renderTray(); });
+    // Reset board immediately (renders fallback tiles on frame 0), then redraw live as each sprite decodes
     resetGame();
+    const unsubSprites = ensureSprites(() => {
+      if (!root.isConnected) return;
+      renderBoard();
+      renderTray();
+    });
 
     activeCleanup = () => {
+      unsubSprites();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);
       window.removeEventListener('keydown', onKeyDown);
       if (state.dragging?.ghostEl) state.dragging.ghostEl.remove();
       cancelAnimationFrame(state.burstRaf);
-      sfx.stopBgm();
+      sfx.stopBgm(bgmStatus, bgmCard);
     };
   }
 
   function bootstrap() {
+    initGamesHub();
     const root = document.querySelector('[data-lahai-root]');
     if (!root) {
       if (activeCleanup) { activeCleanup(); activeCleanup = null; }
@@ -737,5 +770,20 @@
     if (e.detail?.id !== 'lahai-blocks') sfx.stopBgm();
   });
   document.addEventListener('lily:page-ready', bootstrap);
-  bootstrap();
+
+  // Instant PJAX detection: mount the exact microtask #app swaps to /games/ (zero waiting for requestIdleCallback)
+  const appEl = document.getElementById('app');
+  if (appEl && 'MutationObserver' in window) {
+    new MutationObserver(() => {
+      const root = appEl.querySelector('[data-lahai-root]:not([data-mounted="1"])');
+      if (root) bootstrap();
+      else if (appEl.querySelector('[data-games-hub]:not([data-bound="1"])')) initGamesHub();
+    }).observe(appEl, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrap, { once: true });
+  } else {
+    bootstrap();
+  }
 })();

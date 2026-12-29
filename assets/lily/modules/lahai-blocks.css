@@ -1,67 +1,30 @@
 /* ==========================================================================
- * Games Arcade Hub (/games/) + Authentic Wuthering Waves Lahai-Roi Blocks
- * Zero heavy backdrop-filter; crisp GPU-friendly rendering
+ * Games Arcade Hub (/games/) + Lahai-Roi Blocks Architectural Deck
+ * High-transparency editorial liquid glass, balanced space utilization, 0 lag
  * ========================================================================== */
 
 .games-hub {
-  max-width: var(--maxw, 1220px);
+  max-width: 980px;
   margin: 0 auto;
-  padding: 24px 0 64px;
-}
-
-.games-hub__head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
-  margin-bottom: 18px;
-  background: var(--glass-bg, rgba(14, 20, 28, 0.54));
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-  border-left: 3px solid var(--mint, #45c7b5);
-  border-radius: var(--radius, 8px);
-}
-.games-hub__eyebrow {
-  display: inline-block;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  color: var(--mint, #45c7b5);
-  margin-bottom: 4px;
-}
-.games-hub__head h1 {
-  font-family: var(--serif);
-  font-size: clamp(24px, 3.2vw, 32px);
-  margin: 0 0 6px;
-  color: var(--ink, #f0f5f8);
-}
-.games-hub__head p {
-  margin: 0;
-  font-size: 14px;
-  color: var(--ink-soft, #c9d5df);
-}
-.games-hub__count {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--muted, #93a3b1);
-  white-space: nowrap;
+  padding: 12px 0 40px;
 }
 
 /* Compact Game Selector Tabs */
 .games-selector {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .games-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 7px 14px;
-  background: var(--glass-bg, rgba(14, 20, 28, 0.54));
+  background: var(--glass-bg, rgba(14, 20, 28, 0.56));
   border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-  border-radius: var(--radius, 8px);
+  border-radius: 999px;
   color: var(--ink-soft, #c9d5df);
   font-size: 13.5px;
   font-weight: 600;
@@ -73,19 +36,15 @@
   color: var(--ink, #f0f5f8);
 }
 .games-pill.is-active {
-  border-color: var(--mint, #45c7b5);
-  background: rgba(20, 34, 42, 0.78);
-  color: var(--ink, #f0f5f8);
+  border-color: rgba(69, 199, 181, 0.72);
+  background: rgba(18, 34, 42, 0.82);
+  color: #f4f9fb;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 .games-pill__icon {
   width: 20px;
   height: 20px;
   object-fit: contain;
-}
-.lahai-hint {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: #7e92a3;
 }
 
 /* Embedded iframe game panel */
@@ -115,18 +74,19 @@
 }
 
 /* ==========================================================================
- * Lahai-Roi Blocks Authentic 8x8 Arcade Console
+ * Lahai-Roi Blocks Console — Balanced 2-Column Editorial Deck
  * ========================================================================== */
 .lahai-arcade {
   position: relative;
-  border-radius: 10px;
-  border: 1px solid rgba(69, 199, 181, 0.28);
+  border-radius: 14px;
+  border: 1px solid rgba(69, 199, 181, 0.26);
   background:
-    linear-gradient(180deg, rgba(11, 16, 23, 0.86) 0%, rgba(11, 16, 23, 0.92) 100%),
+    radial-gradient(ellipse at 20% 0%, rgba(69, 199, 181, 0.12) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(11, 16, 24, 0.82) 0%, rgba(9, 14, 21, 0.90) 100%),
     url('/assets/games/lahai-blocks/T_ArcadeBg.png') center / cover no-repeat;
-  padding: 18px 20px 22px;
+  padding: 14px 20px 16px;
   color: #eef5f8;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 16px 40px rgba(0, 0, 0, 0.38);
 }
 
 .lahai-topbar {
@@ -134,32 +94,37 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 18px;
+  gap: 10px;
+  padding-bottom: 11px;
+  margin-bottom: 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 .lahai-topbar__brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+}
+.lahai-topbar__icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(69, 199, 181, 0.12);
+  border: 1px solid rgba(69, 199, 181, 0.28);
 }
 .lahai-topbar__icon {
-  width: 42px;
-  height: 42px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
 }
 .lahai-topbar__brand h2 {
   margin: 0;
   font-family: var(--serif);
   font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: #f4f9fb;
-}
-.lahai-topbar__brand p {
-  margin: 2px 0 0;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: #8fa3b4;
 }
 .lahai-topbar__controls {
   display: flex;
@@ -170,16 +135,17 @@
 
 .lahai-seg {
   display: inline-flex;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 6px;
-  overflow: hidden;
-  background: rgba(9, 13, 19, 0.65);
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(8, 12, 18, 0.68);
 }
 .lahai-seg__btn {
   padding: 6px 11px;
   border: none;
+  border-radius: 6px;
   background: transparent;
-  color: #9cb0c0;
+  color: #93a8b8;
   font-family: var(--mono);
   font-size: 11.5px;
   cursor: pointer;
@@ -187,65 +153,77 @@
 }
 .lahai-seg__btn:hover { color: #eef5f8; }
 .lahai-seg__btn.is-active {
-  background: rgba(69, 199, 181, 0.24);
-  color: #7ee8db;
+  background: rgba(69, 199, 181, 0.22);
+  color: #84eee1;
   font-weight: 700;
 }
 
 .lahai-btn {
-  padding: 7px 13px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(16, 24, 34, 0.8);
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 24, 34, 0.78);
   color: #dbe6ee;
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 .lahai-btn:hover {
-  border-color: #45c7b5;
+  border-color: rgba(69, 199, 181, 0.72);
   color: #ffffff;
 }
+.lahai-btn:active {
+  transform: scale(0.98);
+}
+.lahai-btn--accent {
+  border-color: rgba(69, 199, 181, 0.42);
+  background: rgba(24, 52, 58, 0.68);
+  color: #8ef0e4;
+}
+.lahai-btn--accent:hover {
+  background: rgba(34, 74, 80, 0.85);
+}
 .lahai-btn--primary {
-  background: #45c7b5;
-  border-color: #45c7b5;
-  color: #071312;
+  background: linear-gradient(135deg, #45c7b5 0%, #279d8f 100%);
+  border-color: rgba(126, 232, 219, 0.5);
+  color: #061413;
+  box-shadow: 0 4px 14px rgba(69, 199, 181, 0.24);
 }
 .lahai-btn--primary:hover {
-  background: #62dfd0;
-  border-color: #62dfd0;
-  color: #050f0e;
+  background: linear-gradient(135deg, #5fdcc9 0%, #31b1a1 100%);
+  color: #040f0e;
 }
 
+/* Balanced 2-Column Main Stage — fits cleanly inside 900px desktop viewport */
 .lahai-main {
   display: grid;
-  grid-template-columns: minmax(0, 480px) minmax(260px, 1fr);
-  gap: 24px;
-  align-items: start;
-  justify-content: center;
+  grid-template-columns: minmax(0, 424px) minmax(290px, 1fr);
+  gap: 20px;
+  align-items: stretch;
 }
 
 .lahai-board-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   width: 100%;
 }
 
+/* Compact Mobile-Only Live Score Strip */
 .lahai-mobile-hud {
   display: none;
   width: 100%;
-  max-width: 468px;
+  max-width: 476px;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 8px;
-  background: rgba(14, 21, 30, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  background: rgba(12, 19, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   text-align: center;
 }
 .lahai-mobile-hud span {
@@ -258,6 +236,7 @@
 .lahai-mobile-hud strong {
   display: block;
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 20px;
   line-height: 1.2;
   color: #45c7b5;
@@ -266,16 +245,20 @@
   color: #e8cf94;
 }
 
+/* Recessed 8x8 Board Bezel */
 .lahai-board-frame {
   position: relative;
   width: 100%;
-  max-width: 468px;
+  max-width: 424px;
   box-sizing: border-box;
-  padding: 10px;
-  border-radius: 10px;
-  background: rgba(8, 13, 19, 0.88);
+  padding: 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(7, 12, 18, 0.92) 0%, rgba(10, 16, 24, 0.94) 100%);
   border: 1px solid rgba(69, 199, 181, 0.34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 24px rgba(0, 0, 0, 0.45),
+    0 12px 30px rgba(0, 0, 0, 0.42);
   touch-action: none;
   user-select: none;
 }
@@ -283,11 +266,11 @@
 .lahai-board-canvas {
   display: block;
   width: 100%;
-  max-width: 448px;
+  max-width: 408px;
   height: auto;
   aspect-ratio: 1 / 1;
   margin: 0 auto;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: crosshair;
 }
 
@@ -330,7 +313,7 @@
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: rgba(8, 12, 18, 0.86);
+  background: rgba(7, 11, 17, 0.88);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -338,22 +321,16 @@
   gap: 10px;
   text-align: center;
   padding: 20px;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 .lahai-gameover[hidden] { display: none; }
-.lahai-gameover__tag {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: #f2788f;
-}
-.lahai-gameover h3 { margin: 0; font-family: var(--serif); font-size: 24px; }
+.lahai-gameover h3 { margin: 0; font-family: var(--serif); font-size: 24px; color: #f4f9fb; }
 .lahai-gameover p { margin: 0 0 6px; font-family: var(--mono); font-size: 13px; color: #b8c8d6; }
 
-/* Bottom 3-Slot Piece Tray */
+/* Bottom 3-Slot Piece Dock */
 .lahai-tray {
   width: 100%;
-  max-width: 468px;
+  max-width: 424px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
@@ -363,24 +340,26 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 6px 8px;
-  border-radius: 8px;
-  background: rgba(13, 20, 29, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  gap: 5px;
+  padding: 8px 6px 7px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(13, 20, 30, 0.82) 0%, rgba(9, 15, 22, 0.88) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   cursor: grab;
   touch-action: none;
   user-select: none;
-  transition: border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease, transform 0.16s ease;
 }
 .lahai-slot:hover:not(.is-used) {
-  border-color: rgba(69, 199, 181, 0.6);
-  background: rgba(20, 32, 44, 0.88);
+  border-color: rgba(69, 199, 181, 0.58);
+  background: rgba(19, 32, 44, 0.88);
+  transform: translateY(-1px);
 }
 .lahai-slot.is-selected {
   border-color: #45c7b5;
-  background: rgba(24, 44, 52, 0.92);
-  box-shadow: 0 0 0 2px rgba(69, 199, 181, 0.25);
+  background: rgba(20, 42, 50, 0.92);
+  box-shadow: 0 0 0 2px rgba(69, 199, 181, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .lahai-slot.is-used {
   opacity: 0.22;
@@ -393,23 +372,26 @@
 }
 .lahai-slot canvas {
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 76px;
+  height: 76px;
   pointer-events: none;
 }
 .lahai-rot-btn {
-  padding: 3px 9px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  width: 72%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.05);
   color: #a9bccb;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
 }
 .lahai-rot-btn:hover {
   border-color: #45c7b5;
-  color: #7ee8db;
+  background: rgba(69, 199, 181, 0.14);
+  color: #84eee1;
 }
 .lahai-arcade[data-mode="classic"] .lahai-rot-btn {
   display: none;
@@ -423,48 +405,68 @@
   z-index: 5000;
   pointer-events: none;
   transform: translate(-50%, -50%);
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.58));
 }
 
-/* Right HUD */
+/* Right Console HUD — Balanced Vertical Rhythm */
 .lahai-hud {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  justify-content: space-between;
 }
 .lahai-hud-card {
-  background: rgba(14, 21, 30, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 8px;
-  padding: 14px 16px;
+  background: rgba(13, 20, 29, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 .lahai-hud-label {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.12em;
   color: #8498a9;
   margin-bottom: 6px;
 }
+
+.lahai-score-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 .lahai-hud-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+}
+.lahai-score-cell {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(8, 13, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .lahai-hud-num {
   display: block;
   font-family: var(--mono);
-  font-size: 28px;
-  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.08;
   color: #45c7b5;
 }
 .lahai-hud-num--gold { color: #e8cf94; }
 
 .lahai-milestone {
-  padding-top: 10px;
+  padding: 12px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 14px;
 }
 .lahai-milestone__top {
   display: flex;
@@ -472,47 +474,110 @@
   font-family: var(--mono);
   font-size: 11.5px;
   color: #b7c7d4;
-  margin-bottom: 5px;
+  margin-bottom: 7px;
 }
 .lahai-milestone__bar {
-  height: 5px;
+  height: 6px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 .lahai-milestone__bar i {
   display: block;
   height: 100%;
+  border-radius: 99px;
   background: linear-gradient(90deg, #45c7b5, #e8cf94);
   transition: width 0.25s ease;
 }
+
 .lahai-substats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 11px;
   color: #8fa3b4;
+}
+.lahai-substats > div {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(8, 13, 20, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+.lahai-substats span {
+  display: block;
 }
 .lahai-substats b {
   display: block;
-  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
   color: #eef5f8;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
-.lahai-bgm-title {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #e8cf94;
-  margin-bottom: 10px;
-}
-.lahai-bgm-bar {
+/* Sleek BGM Deck */
+.lahai-bgm-head {
   display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
 }
-.lahai-bgm-bar .lahai-btn { flex: 1; }
+.lahai-led {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #556878;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.lahai-bgm-card.is-playing .lahai-led {
+  background: #45c7b5;
+  box-shadow: 0 0 8px rgba(69, 199, 181, 0.8);
+}
+.lahai-bgm-title {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: #f0dba6;
+  letter-spacing: 0.02em;
+}
+.lahai-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+}
+.lahai-eq i {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #45c7b5, #e8cf94);
+  transform-origin: bottom;
+  transform: scaleY(0.24);
+  opacity: 0.4;
+}
+.lahai-bgm-card.is-playing .lahai-eq i {
+  opacity: 0.92;
+  animation: lahaiEq 0.9s ease-in-out infinite alternate;
+}
+.lahai-bgm-card.is-playing .lahai-eq i:nth-child(2) { animation-delay: 0.16s; animation-duration: 0.72s; }
+.lahai-bgm-card.is-playing .lahai-eq i:nth-child(3) { animation-delay: 0.32s; animation-duration: 1.05s; }
+.lahai-bgm-card.is-playing .lahai-eq i:nth-child(4) { animation-delay: 0.08s; animation-duration: 0.82s; }
+.lahai-bgm-card.is-playing .lahai-eq i:nth-child(5) { animation-delay: 0.24s; animation-duration: 0.96s; }
+@keyframes lahaiEq {
+  0%   { transform: scaleY(0.22); }
+  100% { transform: scaleY(1); }
+}
+
+.lahai-bgm-bar {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
 .lahai-vol-row {
   display: flex;
   align-items: center;
@@ -521,33 +586,61 @@
   font-size: 11.5px;
   color: #93a6b6;
 }
-.lahai-vol-row input { flex: 1; accent-color: #45c7b5; }
+.lahai-vol-row input {
+  flex: 1;
+  accent-color: #45c7b5;
+}
+.lahai-vol-row em {
+  font-style: normal;
+  min-width: 34px;
+  text-align: right;
+  color: #b7c7d4;
+}
 
-.lahai-rules-card ul {
-  margin: 0;
-  padding-left: 16px;
+/* Concise Controls Legend Card */
+.lahai-keys-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 16px;
+}
+.lahai-key-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   font-size: 12.5px;
-  line-height: 1.68;
-  color: #b5c5d2;
+  color: #9eb2c2;
 }
-.lahai-rules-card li + li { margin-top: 5px; }
-.lahai-rules-card code {
+.lahai-key-item kbd {
   font-family: var(--mono);
-  padding: 1px 5px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #7ee8db;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #84eee1;
 }
 
+/* ---------- Responsive ---------- */
 @media (max-width: 920px) {
-  .lahai-main { grid-template-columns: 1fr; gap: 16px; }
+  .lahai-main {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
   .lahai-mobile-hud { display: grid; }
-  .lahai-hud { max-width: 468px; margin: 0 auto; width: 100%; }
+  .lahai-score-card .lahai-hud-row { display: none; }
+  .lahai-score-card .lahai-milestone { border-top: none; padding-top: 0; }
+  .lahai-hud {
+    max-width: 424px;
+    margin: 0 auto;
+    width: 100%;
+  }
 }
 
 @media (max-width: 640px) {
   .games-hub {
-    padding: 12px 0 36px;
+    padding: 10px 0 36px;
   }
   .games-selector {
     margin-bottom: 10px;
@@ -558,15 +651,20 @@
   }
   .lahai-arcade {
     padding: 12px 10px 16px;
+    border-radius: 12px;
   }
   .lahai-topbar {
     gap: 8px;
     padding-bottom: 10px;
     margin-bottom: 10px;
   }
-  .lahai-topbar__icon {
+  .lahai-topbar__icon-wrap {
     width: 32px;
     height: 32px;
+  }
+  .lahai-topbar__icon {
+    width: 24px;
+    height: 24px;
   }
   .lahai-topbar__brand h2 {
     font-size: 17px;
@@ -580,8 +678,8 @@
   }
   .lahai-seg__btn {
     flex: 1 1 auto;
-    min-height: 38px;
-    padding: 7px 8px;
+    min-height: 36px;
+    padding: 6px 8px;
     font-size: 12px;
     text-align: center;
   }
@@ -617,5 +715,8 @@
   }
   .lahai-vol-row input {
     height: 28px;
+  }
+  .lahai-keys-card {
+    display: none;
   }
 }

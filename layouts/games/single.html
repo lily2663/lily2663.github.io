@@ -36,34 +36,4 @@
     {{- end }}
   </div>
 </section>
-<script>
-(() => {
-  const initHub = () => {
-    const hub = document.querySelector('[data-games-hub]');
-    if (!hub || hub.dataset.bound === '1') return;
-    hub.dataset.bound = '1';
-    const tabs = [...hub.querySelectorAll('[data-game-select]')];
-    const panels = [...hub.querySelectorAll('[data-game-panel]')];
-    const select = (id) => {
-      tabs.forEach((t) => {
-        const active = t.dataset.gameSelect === id;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      panels.forEach((p) => {
-        const active = p.dataset.gamePanel === id;
-        p.hidden = !active;
-        if (active) {
-          const iframe = p.querySelector('iframe[data-lazy-src]');
-          if (iframe && !iframe.src) iframe.src = iframe.dataset.lazySrc;
-        }
-      });
-      document.dispatchEvent(new CustomEvent('lily:game-switched', { detail: { id } }));
-    };
-    tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.gameSelect)));
-  };
-  document.addEventListener('lily:page-ready', initHub);
-  initHub();
-})();
-</script>
 {{ end }}

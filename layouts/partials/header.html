@@ -61,7 +61,7 @@
   const searchBtn = document.getElementById('mobile-search-toggle');
   const tocBtn = document.getElementById('mobile-toc-toggle');
   const searchInp = document.getElementById('search');
-  const isArticleRoute = () => Boolean(document.querySelector('article.article:not([data-lily-page-kind="page"])') || document.querySelector('.article-body'));
+  const isArticleRoute = () => Boolean(document.querySelector('article.article[data-lily-page-kind="article"]'));
 
   const setMasthead = (collapsed, persist) => {
     if (!hdr || !btn) return;

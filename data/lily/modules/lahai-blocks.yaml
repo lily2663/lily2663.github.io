@@ -22,8 +22,8 @@ assets:
 defaults:
   title: 拉海洛方块
   defaultMode: reversal
-  bgmUrl: /assets/audio/solaris-cubes.mp3
-  bgmName: 索拉里斯方块！
+  bgmUrl: /assets/audio/world-in-blocks.mp3
+  bgmName: 方块的世界
 schema:
   title:
     type: string
@@ -45,7 +45,7 @@ schema:
   bgmUrl:
     type: url
     label: 背景音乐地址 (BGM)
-    help: 默认使用网易云原版《索拉里斯方块！》，也可填本地静态音频如 /assets/audio/solaris-cubes.mp3。
+    help: 默认使用本地原版《方块的世界》(/assets/audio/world-in-blocks.mp3)。
   bgmName:
     type: string
     label: BGM 曲名显示

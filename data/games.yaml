@@ -3,5 +3,5 @@ games:
     name: 拉海洛方块
     icon: /assets/games/lahai-blocks/SP_IconMap_Activity_CubeEndless.png
     type: native
-    bgmUrl: /assets/audio/solaris-cubes.mp3
-    bgmName: 索拉里斯方块！
+    bgmUrl: /assets/audio/world-in-blocks.mp3
+    bgmName: 方块的世界
