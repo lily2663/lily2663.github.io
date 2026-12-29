@@ -233,10 +233,44 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
+  width: 100%;
+}
+
+.lahai-mobile-hud {
+  display: none;
+  width: 100%;
+  max-width: 468px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(14, 21, 30, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  text-align: center;
+}
+.lahai-mobile-hud span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #8498a9;
+  letter-spacing: 0.08em;
+}
+.lahai-mobile-hud strong {
+  display: block;
+  font-family: var(--mono);
+  font-size: 20px;
+  line-height: 1.2;
+  color: #45c7b5;
+}
+.lahai-mobile-hud strong.is-gold {
+  color: #e8cf94;
 }
 
 .lahai-board-frame {
   position: relative;
+  width: 100%;
+  max-width: 468px;
+  box-sizing: border-box;
   padding: 10px;
   border-radius: 10px;
   background: rgba(8, 13, 19, 0.88);
@@ -248,8 +282,11 @@
 
 .lahai-board-canvas {
   display: block;
-  width: min(86vw, 448px);
-  height: min(86vw, 448px);
+  width: 100%;
+  max-width: 448px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
   border-radius: 4px;
   cursor: crosshair;
 }
@@ -503,6 +540,82 @@
 }
 
 @media (max-width: 920px) {
-  .lahai-main { grid-template-columns: 1fr; }
-  .lahai-hud { max-width: 480px; margin: 0 auto; width: 100%; }
+  .lahai-main { grid-template-columns: 1fr; gap: 16px; }
+  .lahai-mobile-hud { display: grid; }
+  .lahai-hud { max-width: 468px; margin: 0 auto; width: 100%; }
+}
+
+@media (max-width: 640px) {
+  .games-hub {
+    padding: 12px 0 36px;
+  }
+  .games-selector {
+    margin-bottom: 10px;
+  }
+  .games-pill {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+  .lahai-arcade {
+    padding: 12px 10px 16px;
+  }
+  .lahai-topbar {
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .lahai-topbar__icon {
+    width: 32px;
+    height: 32px;
+  }
+  .lahai-topbar__brand h2 {
+    font-size: 17px;
+  }
+  .lahai-topbar__controls {
+    width: 100%;
+    gap: 6px;
+  }
+  .lahai-seg {
+    flex: 1 1 auto;
+  }
+  .lahai-seg__btn {
+    flex: 1 1 auto;
+    min-height: 38px;
+    padding: 7px 8px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .lahai-btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+  .lahai-board-col {
+    gap: 10px;
+  }
+  .lahai-board-frame {
+    padding: 6px;
+  }
+  .lahai-tray {
+    gap: 8px;
+  }
+  .lahai-slot {
+    padding: 6px 5px 6px;
+    gap: 5px;
+  }
+  .lahai-slot canvas {
+    width: min(22vw, 82px);
+    height: min(22vw, 82px);
+  }
+  .lahai-rot-btn {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 15px;
+    line-height: 1;
+    border-radius: 6px;
+  }
+  .lahai-vol-row input {
+    height: 28px;
+  }
 }

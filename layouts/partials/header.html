@@ -16,7 +16,20 @@
     <nav class="nav" aria-label="主导航">
       {{ range .Site.Menus.main }}<a href="{{ .URL | relURL }}" {{ if eq (.URL | relURL) $active }}aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}
     </nav>
-    <div class="header-actions">
+    <div class="mobile-quick-actions">
+      {{ if and .Site.Params.search.enabled (ne $config.showSearch false) }}
+      <button id="mobile-search-toggle" class="icon-btn mobile-action-btn" type="button" aria-label="展开搜索" aria-expanded="false" aria-controls="header-search-box" title="搜索">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      {{ end }}
+      <button id="mobile-toc-toggle" class="icon-btn mobile-action-btn mobile-toc-btn" type="button" aria-label="打开文章目录" title="目录"{{ if not $isArticle }} hidden{{ end }}>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+      </button>
+      <button id="masthead-toggle" class="icon-btn masthead-toggle" type="button" aria-label="折叠或展开页头标题" aria-expanded="{{ if $isArticle }}false{{ else }}true{{ end }}" title="折叠 / 展开页头">
+        <svg class="mt-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+    </div>
+    <div class="header-actions" id="header-search-box">
       {{ if and .Site.Params.search.enabled (ne $config.showSearch false) }}
       <form class="search-box" action="{{ "/search/" | relURL }}" method="get" role="search" data-site-search>
         <div class="search-mode" role="group" aria-label="搜索范围">
@@ -29,9 +42,6 @@
         <span class="sr-only" id="search-status" aria-live="polite"></span>
       </form>
       {{ end }}
-      <button id="masthead-toggle" class="icon-btn masthead-toggle" type="button" aria-label="折叠或展开页头标题" aria-expanded="{{ if $isArticle }}false{{ else }}true{{ end }}" title="折叠 / 展开页头">
-        <svg class="mt-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
-      </button>
       {{ if and $allowLight (ne $config.showThemeToggle false) }}
       <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="切换主题">
         <svg class="tt-icon tt-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -48,6 +58,9 @@
 
   const hdr = document.querySelector('.site-header');
   const btn = document.getElementById('masthead-toggle');
+  const searchBtn = document.getElementById('mobile-search-toggle');
+  const tocBtn = document.getElementById('mobile-toc-toggle');
+  const searchInp = document.getElementById('search');
   const isArticleRoute = () => Boolean(document.querySelector('article.article:not([data-lily-page-kind="page"])') || document.querySelector('.article-body'));
 
   const setMasthead = (collapsed, persist) => {
@@ -59,28 +72,81 @@
     }
   };
 
+  const setMobileSearch = (open, focus) => {
+    if (!hdr || !searchBtn) return;
+    hdr.dataset.mobileSearch = open ? 'open' : 'closed';
+    searchBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && focus && searchInp) {
+      requestAnimationFrame(() => searchInp.focus());
+    }
+  };
+
   const syncForRoute = () => {
-    if (isArticleRoute()) {
+    const onArticle = isArticleRoute();
+    const hasToc = onArticle && Boolean(document.querySelector('.toc-wrap .toc-link, .toc-wrap .toc'));
+    if (tocBtn) tocBtn.hidden = !hasToc;
+    if (onArticle) {
       setMasthead(true, false);
     } else {
       let saved = 'expanded';
       try { saved = localStorage.getItem('blog-masthead') || 'expanded'; } catch {}
       setMasthead(saved === 'collapsed', false);
     }
+    const onSearchPage = location.pathname.startsWith('/search');
+    setMobileSearch(onSearchPage || Boolean(searchInp && searchInp.value.trim()), false);
   };
 
   btn?.addEventListener('click', () => setMasthead(hdr.dataset.masthead !== 'collapsed', true));
-  // Keep masthead state synced on EVERY PJAX navigation (Home <-> Article)
+  searchBtn?.addEventListener('click', () => {
+    const next = hdr.dataset.mobileSearch !== 'open';
+    setMobileSearch(next, next);
+  });
+
+  // Mobile article TOC shortcut: opens the mobile hub directly on the 目录 tab
+  tocBtn?.addEventListener('click', () => {
+    const sidebar = document.querySelector('#app .lily-slot[data-lily-slot$=".sidebar"]');
+    const pet = document.querySelector('button.tuanzi');
+    if (sidebar && document.body.classList.contains('mobile-hub-ready')) {
+      const tocTab = sidebar.querySelector('.mobile-hub-tab[data-target*="toc"], .mobile-hub-tab');
+      if (!document.body.classList.contains('mobile-hub-open')) pet?.click();
+      if (tocTab && !tocTab.classList.contains('is-active')) tocTab.click();
+      return;
+    }
+    const tocWrap = document.querySelector('.toc-wrap');
+    if (tocWrap) {
+      tocWrap.classList.add('open');
+      tocWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  // Auto-close mobile hub drawer after tapping a TOC link or tag inside it
+  document.addEventListener('click', (e) => {
+    if (!document.body.classList.contains('mobile-hub-open')) return;
+    const link = e.target.closest?.('#app .lily-slot[data-lily-slot$=".sidebar"] .toc-link');
+    if (link) {
+      document.querySelector('.mobile-hub-close')?.click();
+    }
+  });
+
+  // Keep header & mobile controls synced on EVERY PJAX navigation
   document.addEventListener('lily:page-ready', syncForRoute);
   syncForRoute();
 
-  // '/' shortcut to focus search immediately (zero overhead)
+  // '/' shortcut to focus search immediately; Escape closes mobile search drawer
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && hdr?.dataset.mobileSearch === 'open') {
+      setMobileSearch(false, false);
+      return;
+    }
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    const inp = document.getElementById('search');
-    if (inp) { e.preventDefault(); inp.focus(); inp.select(); }
+    if (searchInp) {
+      e.preventDefault();
+      setMobileSearch(true, true);
+      searchInp.focus();
+      searchInp.select();
+    }
   });
 })();
 </script>

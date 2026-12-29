@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {{- $isArticle := and .IsPage (eq .Section "posts") -}}
 {{- /* term 页的标题可能是非确定性的：同一标签存在不同大小写写法时，
       Hugo 会在两者间摇摆（实测 tags/wp 在 WP 与 Wp 之间变化）。

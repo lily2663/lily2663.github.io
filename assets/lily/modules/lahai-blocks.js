@@ -199,6 +199,9 @@
     const pieceCanvases = [0, 1, 2].map((i) => root.querySelector(`[data-lb-piece="${i}"]`));
     const scoreEl = root.querySelector('[data-lb-score]');
     const bestEl = root.querySelector('[data-lb-best]');
+    const scoreMobileEl = root.querySelector('[data-lb-score-m]');
+    const bestMobileEl = root.querySelector('[data-lb-best-m]');
+    const comboMobileEl = root.querySelector('[data-lb-combo-m]');
     const clearsEl = root.querySelector('[data-lb-clears]');
     const comboEl = root.querySelector('[data-lb-combo]');
     const maxComboEl = root.querySelector('[data-lb-maxcombo]');
@@ -325,8 +328,12 @@
     };
 
     const syncHud = () => {
+      const bestVal = Math.max(state.score, readBest());
       scoreEl.textContent = String(state.score);
-      bestEl.textContent = String(Math.max(state.score, readBest()));
+      bestEl.textContent = String(bestVal);
+      if (scoreMobileEl) scoreMobileEl.textContent = String(state.score);
+      if (bestMobileEl) bestMobileEl.textContent = String(bestVal);
+      if (comboMobileEl) comboMobileEl.textContent = String(state.combo);
       clearsEl.textContent = String(state.clears);
       comboEl.textContent = String(state.combo);
       maxComboEl.textContent = String(state.maxCombo);
@@ -492,11 +499,13 @@
         const bonus = 100 * lineCount * lineCount * (1 + (state.combo - 1) * 0.5);
         state.score += Math.round(bonus);
         sfx.play(lineCount >= 3 || state.combo >= 3 ? 'mega' : 'clear');
+        try { navigator.vibrate?.(lineCount >= 2 ? [16, 24, 20] : 14); } catch {}
         showCallout(lineCount, state.combo);
         if (!state.burstRaf) state.burstRaf = requestAnimationFrame(tickBurst);
       } else {
         state.combo = 0;
         sfx.play('place');
+        try { navigator.vibrate?.(8); } catch {}
       }
 
       writeBest(state.score);
@@ -582,7 +591,7 @@
         renderTray();
 
         const isTouch = e.pointerType === 'touch';
-        const offsetY = isTouch ? 64 : 0;
+        const offsetY = isTouch ? 76 : 0;
         const ghost = document.createElement('canvas');
         ghost.className = 'lahai-drag-ghost';
         updateGhostCanvas(ghost, piece);
@@ -623,8 +632,17 @@
       renderBoard();
     };
 
+    const onPointerCancel = () => {
+      if (!state.dragging) return;
+      state.dragging.ghostEl.remove();
+      state.dragging = null;
+      state.hoverCell = null;
+      renderBoard();
+    };
+
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
 
     // Click-to-place fallback on board when a tray piece is selected
     boardCanvas.addEventListener('pointermove', (e) => {
@@ -692,6 +710,7 @@
     activeCleanup = () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
       window.removeEventListener('keydown', onKeyDown);
       if (state.dragging?.ghostEl) state.dragging.ghostEl.remove();
       cancelAnimationFrame(state.burstRaf);

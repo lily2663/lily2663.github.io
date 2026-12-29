@@ -197,6 +197,39 @@ main:focus,
   transition: border-color 0.2s ease;
 }
 
+.mobile-quick-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  order: 3;
+  flex: 0 0 auto;
+}
+.mobile-action-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.mobile-action-btn[hidden] {
+  display: none !important;
+}
+.mobile-action-btn:hover,
+.site-header[data-mobile-search="open"] #mobile-search-toggle {
+  color: var(--mint-dark);
+  border-color: var(--mint);
+  background: var(--mint-light);
+}
+.site-header .header-actions {
+  order: 2;
+}
+
 .nav { gap: 20px; }
 
 .nav a {
@@ -255,6 +288,9 @@ main:focus,
 
 /* ---------- Welcome Splash (Open Full-Bleed + Silky Pure-GPU Cross-Dissolve) ---------- */
 .welcome-splash {
+  height: 100vh;
+  height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
   transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
               visibility 0.68s ease,
               transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -267,7 +303,9 @@ main:focus,
   transform: scale(1.035) !important;
 }
 
-/* Remove GPU-killing filter:blur(8px) transition on entire page; use pure-GPU opacity + subtle rise */
+/* Remove GPU-killing filter:blur(8px) transition on entire page; use pure-GPU opacity + subtle rise.
+   CRITICAL: transform MUST be `none` (not translateY(0)) once dismissed so fixed descendants
+   like #mobile-lily-hub inside #app anchor to the viewport properly on mobile! */
 body.splash-active .site-header,
 body.splash-active main,
 body.splash-active .site-footer {
@@ -282,7 +320,7 @@ body:not(.splash-active) main,
 body:not(.splash-active) .site-footer {
   filter: none !important;
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
               transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.08s !important;
 }
@@ -337,25 +375,26 @@ body:not(.splash-active) .site-footer {
   margin-bottom: 48px;
 }
 
-.welcome-enter {
+.welcome-splash .welcome-enter {
   padding: 15px 54px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(69, 199, 181, 0.88) 0%, rgba(28, 128, 118, 0.90) 100%);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(135deg, #279d8f 0%, #166c60 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.34);
   font-family: var(--serif);
   font-size: 19px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: none;
-  box-shadow: 0 8px 28px rgba(22, 108, 96, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 28px rgba(14, 72, 66, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background 0.28s ease;
 }
-.welcome-enter:hover {
-  background: linear-gradient(135deg, rgba(84, 218, 200, 0.95) 0%, rgba(36, 152, 140, 0.95) 100%);
-  color: #ffffff;
+.welcome-splash .welcome-enter:hover {
+  background: linear-gradient(135deg, #35b9a8 0%, #1e877a 100%) !important;
+  color: #ffffff !important;
   transform: translateY(-2px);
-  box-shadow: 0 12px 34px rgba(69, 199, 181, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 12px 34px rgba(69, 199, 181, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .welcome-hint {
@@ -674,38 +713,82 @@ body .lily-layout--article {
   background: var(--code-bg);
 }
 
-.article pre {
+.article pre,
+body .article-body pre {
   background: var(--code-bg);
   border: 1px solid var(--border);
   border-top: 2px solid color-mix(in srgb, var(--mint) 55%, var(--border));
   border-radius: var(--radius-sm);
   padding: 16px 18px;
   line-height: 1.62;
+  -webkit-overflow-scrolling: touch;
 }
-.article pre code {
+/* Always reserve dedicated top bar space when language badge or copy control is present */
+body .article-body pre[data-language],
+body .article-body pre[data-code-enhanced="true"] {
+  padding: 42px 16px 14px;
+}
+body .article-body pre[data-language]::before {
+  top: 13px;
+  left: 14px;
+  right: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--mint);
+  opacity: 0.85;
+}
+body .article-body pre .code-copy {
+  top: 7px;
+  right: 8px;
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.article pre code,
+body .article-body pre code {
   border: none;
   background: transparent;
   padding: 0;
   font-size: 13.5px;
 }
 
-.article table {
-  width: 100%;
-  display: table;
+.article table,
+body .article-body table {
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: collapse;
   border: none;
   font-size: 14px;
 }
 .article th,
-.article td {
+.article td,
+body .article-body th,
+body .article-body td {
   border: 1px solid var(--border);
   padding: 8px 12px;
+  overflow-wrap: normal;
+  word-break: normal;
 }
-.article th {
+.article th,
+body .article-body th {
   background: color-mix(in srgb, var(--mint) 14%, transparent);
   font-family: var(--mono);
   font-size: 12.5px;
   font-weight: 700;
+  white-space: nowrap;
+}
+body .article-body td {
+  white-space: nowrap;
+}
+@media (min-width: 769px) {
+  body .article-body td {
+    white-space: normal;
+  }
 }
 
 .article img {
@@ -724,11 +807,232 @@ body .lily-layout--article {
   color: var(--muted);
 }
 
-/* ---------- Responsive & Reduced Motion ---------- */
+/* ---------- Responsive & Mobile Experience Overhaul ---------- */
 @media (max-width: 900px) {
-  body .lily-layout--home { padding-top: 18px; gap: 18px; }
-  .post-header { padding: 18px 18px 16px; }
-  .article:not([data-lily-page-kind="page"]) { padding: 20px 18px; }
+  body .lily-layout--home { padding-top: 16px; gap: 16px; }
+  body .lily-layout--article { padding-top: 14px; gap: 18px; }
+  .post-header { padding: 18px 16px 16px; margin-bottom: 14px; }
+  .post-header h1 { font-size: clamp(22px, 6vw, 28px); }
+  .article:not([data-lily-page-kind="page"]) {
+    padding: 18px 16px;
+    font-size: 15.5px;
+    line-height: 1.82;
+  }
+
+  /* Show quick mobile TOC shortcut on article pages */
+  .site-header .mobile-toc-btn:not([hidden]) {
+    display: inline-flex;
+  }
+
+  /* Unify compact Tuanzi size on ALL mobile pages (not 140px on /links/, /about/, /games/) */
+  html body .tuanzi {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  html body .tuanzi-img {
+    width: 68px !important;
+  }
+  html body:has(> .tuanzi) .to-top {
+    right: calc(12px + 68px + 12px);
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+  }
+  /* Never let Tuanzi block the 3rd piece slot on /games/ */
+  html body:has([data-games-hub]) .tuanzi {
+    display: none !important;
+  }
+  html body:has([data-games-hub]) .to-top {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+
+  /* Liquid-glass mobile hub drawer */
+  html body.mobile-hub-ready .lily-slot[data-lily-slot$=".sidebar"] {
+    left: 10px;
+    right: 10px;
+    bottom: calc(68px + 22px + env(safe-area-inset-bottom));
+    max-height: min(72dvh, 620px);
+    background: rgba(13, 19, 27, 0.94);
+    border: 1px solid rgba(69, 199, 181, 0.26);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 48px rgba(0, 0, 0, 0.55);
+  }
+  html body.mobile-hub-ready .mobile-hub-bar {
+    background: rgba(13, 19, 27, 0.96);
+    border-bottom: 1px solid var(--border);
+  }
+  html body.mobile-hub-ready .mobile-hub-tab,
+  html body.mobile-hub-ready .mobile-hub-close {
+    min-height: 40px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ink-soft);
+    border-color: var(--border);
+  }
+  html body.mobile-hub-ready .mobile-hub-tab.is-active {
+    background: var(--mint-light);
+    color: var(--mint-dark);
+    border-color: var(--mint);
+  }
+  html body.mobile-hub-ready .mobile-hub-backdrop {
+    background: rgba(5, 9, 14, 0.56);
+  }
+  html body.mobile-hub-ready .lily-slot[data-lily-slot$=".sidebar"] .toc-toggle {
+    display: none;
+  }
+
+  /* Keep footer links well clear of floating Tuanzi & Back-to-top */
+  html body .site-footer {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Mobile Header: Clean scrollable nav + right quick icons + collapsible full-width search bar */
+@media (max-width: 640px) {
+  html body .masthead {
+    padding: 8px 0 6px;
+  }
+  html body .site-header[data-masthead="collapsed"] .masthead {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html body .site-header .topbar,
+  html body[data-mobile-header-layout="compact"] .site-header .topbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px var(--page-gutter, 16px);
+  }
+  html body .site-header .nav,
+  html body[data-mobile-header-layout="compact"] .site-header .nav {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 4px 0 0;
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  }
+  html body .site-header .nav::-webkit-scrollbar {
+    display: none;
+  }
+  html body .site-header .nav a,
+  html body[data-mobile-header-layout="compact"] .site-header .nav a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 4px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  html body .site-header .mobile-quick-actions {
+    order: 2;
+    gap: 6px;
+  }
+  html body .site-header #mobile-search-toggle {
+    display: inline-flex;
+  }
+  html body .site-header .mobile-action-btn,
+  html body .site-header .masthead-toggle {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+
+  /* Collapsible full-width mobile search drawer (zero iOS zoom with 16px font) */
+  html body .site-header .header-actions,
+  html body[data-mobile-header-layout="compact"] .site-header .header-actions {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    margin-left: 0;
+    padding-top: 6px;
+    border-top: 1px solid var(--hairline);
+    justify-content: stretch;
+  }
+  html body .site-header:not([data-mobile-search="open"]) .header-actions {
+    display: none;
+  }
+  html body .site-header .search-box,
+  html body[data-mobile-header-layout="compact"] .site-header .search-box {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  html body .site-header .search-mode-btn,
+  html body[data-mobile-header-layout="compact"] .site-header .search-mode-btn {
+    min-width: 42px;
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  html body .site-header .search,
+  html body .site-header .search:focus,
+  html body[data-mobile-header-layout="compact"] .site-header .search,
+  html body[data-mobile-header-layout="compact"] .site-header .search:focus {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 40px;
+    padding: 8px 12px;
+    font-size: 16px;
+  }
+
+  /* Generous touch targets on cards, pagination, and tags */
+  .front-grid .post-item {
+    padding: 16px 16px 18px;
+  }
+  .pixel-sprite {
+    width: 72px;
+    height: 26px;
+    top: 14px;
+    right: 14px;
+  }
+  .post-pagination {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .post-pagination__pages a {
+    min-width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+  .post-pagination__step {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .tag {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  /* Code blocks on narrow mobile screens */
+  body .article-body pre[data-language],
+  body .article-body pre[data-code-enhanced="true"] {
+    padding: 46px 12px 12px;
+  }
+  body .article-body pre .code-copy {
+    min-height: 34px;
+    padding: 6px 12px;
+  }
+  body .article-body pre code {
+    font-size: 12.8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
