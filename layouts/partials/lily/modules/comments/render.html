@@ -1,0 +1,38 @@
+{{- /* ============================================================
+ * Site Override: Lily Module `comments`
+ * Strictly rendered ONLY inside blog article pages (Section == "posts")
+ * Supports open-source Giscus (GitHub Discussions + Reactions)
+ * ============================================================ */ -}}
+{{- $cfg := .Config -}}
+{{- $enabled := ne $cfg.enabled false -}}
+{{- $c := site.Params.comments | default dict -}}
+{{- if and $enabled .Page.IsPage (eq .Page.Section "posts") $c.enabled (not .Page.Params.commentsDisabled) -}}
+  {{- $provider := $c.provider | default "giscus" -}}
+  {{- if and (eq $provider "giscus") $c.repo $c.repoid $c.categoryid -}}
+    <section
+      id="comment-container"
+      class="comment-section giscus-section"
+      aria-label="文章评论与互动"
+      data-comment-provider="giscus"
+      data-repo="{{ $c.repo }}"
+      data-repo-id="{{ $c.repoid }}"
+      data-category="{{ $c.category | default "Announcements" }}"
+      data-category-id="{{ $c.categoryid }}"
+      data-mapping="{{ $c.mapping | default "pathname" }}"
+      data-strict="{{ $c.strict | default "1" }}"
+      data-reactions-enabled="{{ $c.reactionsenabled | default "1" }}"
+      data-emit-metadata="0"
+      data-input-position="{{ $c.inputposition | default "top" }}"
+      data-lang="{{ $c.lang | default "zh-CN" }}"
+    >
+      <div class="giscus-head">
+        <h2 class="giscus-title">评论与互动</h2>
+        <span class="giscus-badge">GitHub Discussions · Giscus</span>
+      </div>
+      <div class="giscus-mount"></div>
+    </section>
+  {{- else if $c.api -}}
+    {{- $commentID := .Page.Params.commentId | default .Page.File.ContentBaseName -}}
+    <section id="comment-container" data-comment-id="{{ $commentID }}" data-comment-api="{{ $c.api }}"></section>
+  {{- end -}}
+{{- end -}}

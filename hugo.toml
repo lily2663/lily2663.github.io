@@ -103,8 +103,24 @@ toc = true
 codeCopy = true
 
 [params.comments]
-enabled = false
-api = "https://api.lily2663.top"
+enabled = true
+api = "https://giscus.app"
+provider = "giscus"
+repo = "lily2663/lily2663.github.io"
+repoId = "R_kgDORINotw"
+category = "Announcements"
+categoryId = "DIC_kwDORINot84DOqy1"
+mapping = "pathname"
+strict = "1"
+reactionsEnabled = "1"
+inputPosition = "top"
+lang = "zh-CN"
+
+[params.analytics]
+vercount = true
+cloudflareToken = ""
+umamiWebsiteId = ""
+umamiSrc = "https://cloud.umami.is/script.js"
 
 [params.footer]
 copyright = "用 Hugo 驱动的技术博客"

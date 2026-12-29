@@ -1,0 +1,101 @@
+{{ $config := .Config }}
+{{ with .Page }}
+{{- $archive := site.GetPage "/archives" -}}
+{{- $rss := site.Home.OutputFormats.Get "RSS" -}}
+{{- $subscribePage := site.GetPage "/subscribe" -}}
+{{- $showArchives := and (ne $config.showArchives false) $archive -}}
+{{- $showRSS := and (ne $config.showRSS false) $rss -}}
+{{- $showSubscribe := and (ne $config.showRSS false) $subscribePage -}}
+{{- $vercount := true -}}
+{{- with site.Params.analytics }}{{ if isset . "vercount" }}{{ $vercount = .vercount }}{{ end }}{{ end -}}
+<footer class="site-footer">
+  <div class="container">
+    {{ if or $showArchives $showRSS $showSubscribe }}
+    <nav class="site-footer__discovery" aria-label="继续阅读与订阅">
+      {{ if $showArchives }}<a href="{{ $archive.RelPermalink }}">文章归档</a>{{ end }}
+      {{ if $showRSS }}<a href="{{ $rss.RelPermalink }}" type="application/rss+xml" data-no-pjax>RSS 订阅</a>{{ end }}
+      {{ if $showSubscribe }}<a href="{{ $subscribePage.RelPermalink }}">订阅说明</a>{{ end }}
+    </nav>
+    {{ end }}
+    {{ if $vercount }}
+    <p class="site-footer__stats" id="vercount_container_site" hidden>
+      全站访问 <span id="vercount_value_site_pv">-</span> · 访客 <span id="vercount_value_site_uv">-</span>
+    </p>
+    {{ end }}
+    {{ if ne $config.showCopyright false }}<p>© {{ now.Year }} {{ .Site.Title }}{{ with .Site.Params.footer.copyright }} · {{ . }}{{ end }}</p>{{ end }}
+    {{ if ne $config.showNote false }}{{ with .Site.Params.footer.note }}<p class="muted">{{ . }}</p>{{ end }}{{ end }}
+  </div>
+</footer>
+{{ if $vercount }}
+<script>
+(() => {
+  if (window.__lilyVercountBound) return;
+  window.__lilyVercountBound = true;
+  const API = 'https://events.vercount.one/api/v2/log';
+  const CACHE_KEY = 'lily-vercount-cache-v1';
+  const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname);
+
+  const render = (data) => {
+    if (!data) return;
+    const spv = document.getElementById('vercount_value_site_pv');
+    const suv = document.getElementById('vercount_value_site_uv');
+    const sc = document.getElementById('vercount_container_site');
+    if (spv && data.site_pv > 0) spv.textContent = Number(data.site_pv).toLocaleString('en-US');
+    if (suv && data.site_uv > 0) suv.textContent = Number(data.site_uv).toLocaleString('en-US');
+    if (sc && (data.site_pv > 0 || data.site_uv > 0)) sc.hidden = false;
+
+    const ppv = document.getElementById('vercount_value_page_pv');
+    const pc = document.getElementById('vercount_container_page_pv');
+    if (ppv && pc && data.page_pv > 0) {
+      ppv.textContent = Number(data.page_pv).toLocaleString('en-US');
+      pc.hidden = false;
+    }
+  };
+
+  let lastUrl = '';
+  const ping = async () => {
+    if (isLocal || !location.protocol.startsWith('http')) return;
+    const url = `${location.origin}${location.pathname}`;
+    if (url === lastUrl) return;
+    lastUrl = url;
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached) render({ site_pv: cached.site_pv, site_uv: cached.site_uv, page_pv: 0 });
+    } catch {}
+
+    const uvKey = `vercount_uv_${location.host.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+    const isNewUv = !document.cookie.split('; ').some((c) => c === `${uvKey}=1`);
+    if (isNewUv) document.cookie = `${uvKey}=1; path=/; max-age=31536000; samesite=lax`;
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, isNewUv }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      const d = json?.data || json;
+      const normalized = {
+        site_pv: Number(d?.site_pv) || 0,
+        site_uv: Number(d?.site_uv) || 0,
+        page_pv: Number(d?.page_pv) || 0,
+      };
+      render(normalized);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ site_pv: normalized.site_pv, site_uv: normalized.site_uv })); } catch {}
+    } catch {} finally {
+      clearTimeout(timer);
+    }
+  };
+
+  document.addEventListener('lily:page-ready', ping);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ping, { once: true });
+  else ping();
+})();
+</script>
+{{ end }}
+{{ end }}

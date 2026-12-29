@@ -175,3 +175,7 @@
   {{- $print := . | minify | fingerprint -}}
   <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}" media="print">
 {{- end -}}
+{{- with .Site.Params.analytics -}}
+  {{- with .cloudflaretoken }}<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ . }}"}'></script>{{ end -}}
+  {{- with .umamiwebsiteid }}<script defer src="{{ $.Site.Params.analytics.umamisrc | default "https://cloud.umami.is/script.js" }}" data-website-id="{{ . }}"></script>{{ end -}}
+{{- end -}}

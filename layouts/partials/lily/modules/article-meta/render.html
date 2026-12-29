@@ -1,0 +1,19 @@
+{{- /* ============================================================
+ * Site Override: Lily Module `article-meta`
+ * Adds optional silent VerCount per-article view counter beside reading stats
+ * ============================================================ */ -}}
+{{- $page := .Page -}}
+{{- $cfg := .Config -}}
+{{- $weekdays := slice "周日" "周一" "周二" "周三" "周四" "周五" "周六" -}}
+{{- $vercount := true -}}
+{{- with site.Params.analytics }}{{ if isset . "vercount" }}{{ $vercount = .vercount }}{{ end }}{{ end -}}
+{{- if $cfg.showBackLink }}<a class="back-link" href="/">← 返回文章列表</a>{{ end -}}
+<header class="article-head">
+  {{- if $cfg.showDate }}<div class="dateline">— <time datetime="{{ $page.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $page.Date.Format "2006年1月2日" }}</time> · {{ index $weekdays (int $page.Date.Weekday) }}</div>{{ end -}}
+  {{- if and $cfg.showUpdate ($page.Lastmod.After $page.Date) }}<div class="dateline article-updated">更新于 <time datetime="{{ $page.Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ $page.Lastmod.Format "2006年1月2日" }}</time></div>{{ end -}}
+  <h1>{{ $page.Title }}</h1>
+  {{- if $cfg.showTags -}}
+    {{- with $page.Params.tags }}<div class="article-tags">{{ range . }}<a href="{{ "/tags/" | relURL }}{{ . | urlize }}/">{{ . }}</a>{{ end }}</div>{{ end -}}
+  {{- end -}}
+  {{- if $cfg.showStats }}<p class="article-stats">{{ $page.ReadingTime }} 分钟阅读　约 {{ $page.WordCount }} 字{{- if $vercount }}<span id="vercount_container_page_pv" class="article-pv" hidden>　<span id="vercount_value_page_pv">-</span> 次阅读</span>{{- end }}</p>{{ end -}}
+</header>

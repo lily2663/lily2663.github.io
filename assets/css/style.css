@@ -796,6 +796,49 @@ body .article-body td {
   border-radius: var(--radius-sm);
 }
 
+/* ---------- Article Giscus Comments & Traffic Stats ---------- */
+.giscus-section {
+  max-width: var(--maxw, 1220px);
+  margin: 28px auto 0;
+  padding: clamp(18px, 2.8vw, 28px);
+  background: var(--glass-bg-read);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--mint);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-spec), var(--shadow);
+}
+.giscus-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+.giscus-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.giscus-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.giscus-mount {
+  min-height: 120px;
+}
+
+.article-pv {
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   border-top: 1px solid var(--border);
@@ -805,6 +848,17 @@ body .article-body td {
   font-family: var(--mono);
   font-size: 12px;
   color: var(--muted);
+}
+.site-footer__stats {
+  margin: 8px 0 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.site-footer__stats span {
+  color: var(--mint);
+  font-weight: 600;
 }
 
 /* ---------- Responsive & Mobile Experience Overhaul ---------- */
