@@ -132,6 +132,92 @@
   document.addEventListener('lily:page-ready', syncForRoute);
   syncForRoute();
 
+  // Desktop Article Width Drag-to-Widen (floor = default --maxw, never narrower; double-click resets)
+  const WIDTH_KEY = 'lily-article-width';
+  const getDefaultWidth = () => {
+    const raw = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--maxw'), 10);
+    return Number.isFinite(raw) && raw >= 900 ? raw : 1220;
+  };
+  const applyArticleWidth = (px) => {
+    const minW = getDefaultWidth();
+    const maxW = Math.max(minW, Math.min(1920, window.innerWidth - 32));
+    if (!px || px <= minW) {
+      document.documentElement.style.removeProperty('--article-maxw');
+      return minW;
+    }
+    const clamped = Math.round(Math.max(minW, Math.min(maxW, px)));
+    document.documentElement.style.setProperty('--article-maxw', `${clamped}px`);
+    return clamped;
+  };
+  const mountArticleResizer = () => {
+    const article = document.querySelector('article.article[data-lily-page-kind="article"]');
+    if (!article) {
+      document.documentElement.style.removeProperty('--article-maxw');
+      return;
+    }
+    let saved = 0;
+    try { saved = parseInt(localStorage.getItem(WIDTH_KEY) || '0', 10) || 0; } catch {}
+    if (saved > getDefaultWidth()) applyArticleWidth(saved);
+    else document.documentElement.style.removeProperty('--article-maxw');
+
+    if (article.dataset.resizerBound === '1') return;
+    article.dataset.resizerBound = '1';
+
+    ['left', 'right'].forEach((side) => {
+      const handle = document.createElement('div');
+      handle.className = `article-resize-handle article-resize-handle--${side}`;
+      handle.title = '向外拖动加宽文章 · 双击恢复默认宽度';
+      handle.setAttribute('aria-hidden', 'true');
+
+      handle.addEventListener('dblclick', () => {
+        applyArticleWidth(0);
+        try { localStorage.removeItem(WIDTH_KEY); } catch {}
+      });
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (window.innerWidth <= 900 || e.button !== 0) return;
+        e.preventDefault();
+        const startX = e.clientX;
+        const startW = Math.round(article.getBoundingClientRect().width);
+        const dir = side === 'right' ? 1 : -1;
+        document.documentElement.classList.add('is-resizing-article');
+        const badge = document.createElement('div');
+        badge.className = 'article-resize-badge';
+        badge.textContent = `${startW}px · 双击重置`;
+        document.body.append(badge);
+
+        let latestW = startW;
+        const onMove = (ev) => {
+          const delta = (ev.clientX - startX) * dir;
+          latestW = applyArticleWidth(startW + delta * 2);
+          badge.textContent = latestW <= getDefaultWidth() ? `默认 (${latestW}px)` : `${latestW}px · 双击重置`;
+        };
+        const onUp = () => {
+          document.documentElement.classList.remove('is-resizing-article');
+          badge.remove();
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          try {
+            if (latestW <= getDefaultWidth()) localStorage.removeItem(WIDTH_KEY);
+            else localStorage.setItem(WIDTH_KEY, String(latestW));
+          } catch {}
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+
+      article.append(handle);
+    });
+  };
+  document.addEventListener('lily:page-ready', mountArticleResizer);
+  window.addEventListener('resize', () => {
+    const cur = parseInt(document.documentElement.style.getPropertyValue('--article-maxw'), 10);
+    if (cur > 0) applyArticleWidth(cur);
+  }, { passive: true });
+  mountArticleResizer();
+
   // '/' shortcut to focus search immediately; Escape closes mobile search drawer
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && hdr?.dataset.mobileSearch === 'open') {

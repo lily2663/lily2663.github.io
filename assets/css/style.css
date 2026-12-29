@@ -600,10 +600,78 @@ body .lily-module__title {
   color: #081312;
 }
 
-/* ---------- Blog Post / CTF Writeup Reading Surface ---------- */
+/* ---------- Blog Post / CTF Writeup Reading Surface + Drag-to-Widen ---------- */
+main#app:has(> article.article[data-lily-page-kind="article"]) {
+  max-width: var(--article-maxw, var(--maxw, 1220px));
+}
+body .article[data-lily-page-kind="article"] {
+  position: relative;
+  max-width: var(--article-maxw, var(--maxw, 1220px));
+  margin: 0 auto;
+}
 body .lily-layout--article {
+  max-width: none;
   padding-top: 22px;
   gap: 36px;
+}
+
+/* Tactile left/right drag-to-widen handles (desktop only; floor = default width) */
+.article-resize-handle {
+  display: none;
+}
+@media (min-width: 901px) {
+  .article-resize-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 24px;
+    bottom: 24px;
+    width: 14px;
+    z-index: 25;
+    cursor: ew-resize;
+    user-select: none;
+    touch-action: none;
+  }
+  .article-resize-handle--right { right: -7px; }
+  .article-resize-handle--left { left: -7px; }
+  .article-resize-handle::after {
+    content: "";
+    width: 3px;
+    height: 52px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--mint) 36%, var(--border));
+    opacity: 0.45;
+    transition: opacity 0.16s ease, height 0.16s ease, background-color 0.16s ease;
+  }
+  .article-resize-handle:hover::after,
+  html.is-resizing-article .article-resize-handle::after {
+    opacity: 1;
+    height: 92px;
+    background: var(--mint);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--mint) 55%, transparent);
+  }
+  html.is-resizing-article,
+  html.is-resizing-article * {
+    cursor: ew-resize !important;
+    user-select: none !important;
+  }
+  .article-resize-badge {
+    position: fixed;
+    top: calc(var(--header-clearance, 64px) + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4000;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(11, 17, 24, 0.92);
+    border: 1px solid var(--mint);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    pointer-events: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
 }
 
 .post-header {
@@ -797,41 +865,44 @@ body .article-body td {
 }
 
 /* ---------- Article Giscus Comments & Traffic Stats ---------- */
-.giscus-section {
-  max-width: var(--maxw, 1220px);
-  margin: 28px auto 0;
-  padding: clamp(18px, 2.8vw, 28px);
-  background: var(--glass-bg-read);
+html body .giscus-section {
+  max-width: none !important;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 16px 18px 18px;
+  background: var(--glass-bg);
   border: 1px solid var(--border);
-  border-top: 2px solid var(--mint);
   border-radius: var(--radius);
-  box-shadow: var(--glass-spec), var(--shadow);
+  box-shadow: var(--glass-spec);
 }
 .giscus-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 8px;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
   border-bottom: 1px solid var(--hairline);
 }
+.article .giscus-title,
 .giscus-title {
   margin: 0;
-  font-family: var(--serif);
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.giscus-badge {
+  padding: 0;
+  border: none;
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
 }
+.article .giscus-title::before,
+.giscus-title::before {
+  display: none;
+  content: none;
+}
 .giscus-mount {
-  min-height: 120px;
+  min-height: 96px;
 }
 
 .article-pv {

@@ -1,0 +1,183 @@
+/* ==========================================================================
+ * Site Override: Article Footer (Share Bar + Prev/Next + Related Posts)
+ * High-transparency liquid glass, compact proportions, zero heavy black slabs
+ * ========================================================================== */
+
+.article-footer {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--ink);
+}
+
+/* Override .article h2 rules so footer headings stay crisp with zero double-lines */
+.article .article-footer h2,
+.article-footer h2 {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.article .article-footer h2::before,
+.article-footer h2::before {
+  display: none;
+  content: none;
+}
+
+/* Compact single-row translucent share bar */
+.article-footer__share {
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-spec);
+}
+.article-footer__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.article-footer__heading button {
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--mint) 42%, var(--border));
+  border-radius: 999px;
+  color: var(--mint-dark);
+  background: var(--mint-light);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+.article-footer__heading button:hover {
+  border-color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 26%, transparent);
+  color: var(--ink);
+}
+.article-footer__heading button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.article-footer__status {
+  margin: 6px 0 0;
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.article-footer__status:empty {
+  display: none;
+  margin: 0;
+}
+.article-footer__permalink {
+  margin-top: 10px;
+}
+.article-footer__permalink label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.article-footer__permalink input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.article-footer__manual {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+/* Prev / Next Navigation Cards */
+.article-footer__navigation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.article .article-footer__neighbor,
+.article .article-footer__related a,
+.article-footer__neighbor,
+.article-footer__related a {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-spec);
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+}
+.article .article-footer__neighbor:hover,
+.article .article-footer__related a:hover,
+.article-footer__neighbor:hover,
+.article-footer__related a:hover {
+  border-color: color-mix(in srgb, var(--mint) 60%, var(--border));
+  background: color-mix(in srgb, var(--mint) 9%, var(--glass-bg));
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.article-footer__neighbor span,
+.article-footer__neighbor time,
+.article-footer__related span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-decoration: none;
+}
+.article-footer__neighbor strong,
+.article-footer__related strong {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* Related Posts Grid */
+.article-footer__related ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.article-footer__related li {
+  min-width: 0;
+  margin: 0;
+}
+.article-footer :is(a, button, input):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .article-footer__navigation,
+  .article-footer__related ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
