@@ -11,11 +11,11 @@ friends:
   - name: NSSCTF
     url: https://nssctf.com/
     desc: 因为热爱，所以长远
-    avatar: https://www.nssctf.cn/favicon.ico
+    avatar: /assets/img/optimized/friends/nssctf.ico
   - name: abababcd
     url: https://abababcdcd.github.io/
     desc: pwn!pwn!pwn!
-    avatar: https://nssctf.com/assets/webp/avatars/member-12.webp
+    avatar: /assets/img/optimized/friends/abababcd.webp
   - name: Sauy
     url: https://sauy.top/
     desc: Die With A Smile
@@ -23,13 +23,13 @@ friends:
   - name: mm9527
     url: https://www.mm9527.top/
     desc: 无愧己心 不负侠名
-    avatar: https://www.mm9527.top/images/favicon.png
+    avatar: /assets/img/optimized/friends/mm9527.png
   - name: N0rmal7
     url: https://n0rmal7.github.io/
     desc: 于道各努力，千里自同风
-    avatar: https://n0rmal7.github.io/favicon/avatar-192.png
+    avatar: /assets/img/optimized/friends/n0rmal7.png
   - name: didongji91
     url: https://blog.sl33pd1n0.workers.dev/
     desc: 听不懂，你做吧
-    avatar: https://blog.sl33pd1n0.workers.dev/avatar.jpg
+    avatar: /assets/img/optimized/friends/didongji91.jpg
 aboutTitle: 关于我？

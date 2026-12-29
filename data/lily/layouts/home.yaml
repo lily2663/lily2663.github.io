@@ -31,7 +31,10 @@ slots:
     - id: home-weather
       module: weather
       config:
-        title: 今日天气
+        title: 四川南充 · 天气
+        latitude: 30.8378
+        longitude: 106.1107
+        unit: celsius
     - id: home-quote
       module: quote
       config:

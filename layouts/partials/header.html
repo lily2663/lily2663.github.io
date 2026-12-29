@@ -1,0 +1,87 @@
+{{ $config := .Config }}
+{{ with .Page }}
+{{ $active := .RelPermalink }}
+{{ $isArticle := and .IsPage (eq .Section "posts") }}
+{{ $allowLight := true }}
+{{ with .Site.Params.theme }}{{ if isset . "allowlightmode" }}{{ $allowLight = .allowlightmode }}{{ end }}{{ end }}
+<header class="site-header" data-masthead="{{ if $isArticle }}collapsed{{ else }}expanded{{ end }}">
+  <div class="masthead-collapse-wrap">
+    <div class="masthead container">
+      <div class="masthead-top"><span class="masthead-edition">{{ now.Format "2006年1月2日" }}</span></div>
+      <a class="masthead-title" href="/">{{ .Site.Title }}</a>
+      <div class="masthead-sub">{{ .Site.Params.subtitle }}</div>
+    </div>
+  </div>
+  <div class="topbar container">
+    <nav class="nav" aria-label="主导航">
+      {{ range .Site.Menus.main }}<a href="{{ .URL | relURL }}" {{ if eq (.URL | relURL) $active }}aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}
+    </nav>
+    <div class="header-actions">
+      {{ if and .Site.Params.search.enabled (ne $config.showSearch false) }}
+      <form class="search-box" action="{{ "/search/" | relURL }}" method="get" role="search" data-site-search>
+        <div class="search-mode" role="group" aria-label="搜索范围">
+          <button class="search-mode-btn active" type="button" data-search-mode="article" aria-pressed="true">文章</button>
+          <button class="search-mode-btn" type="button" data-search-mode="text" aria-pressed="false">文字</button>
+        </div>
+        <label class="sr-only" for="search">搜索博客</label>
+        <input id="search" name="q" class="search" type="search" placeholder="搜索文章 (按 / 聚焦)…" autocomplete="off"{{ if or .IsHome (eq .Layout "search") }} aria-controls="post-grid"{{ end }} aria-describedby="search-status">
+        <input type="hidden" name="mode" value="article" data-search-mode-field>
+        <span class="sr-only" id="search-status" aria-live="polite"></span>
+      </form>
+      {{ end }}
+      <button id="masthead-toggle" class="icon-btn masthead-toggle" type="button" aria-label="折叠或展开页头标题" aria-expanded="{{ if $isArticle }}false{{ else }}true{{ end }}" title="折叠 / 展开页头">
+        <svg class="mt-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+      {{ if and $allowLight (ne $config.showThemeToggle false) }}
+      <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="切换主题">
+        <svg class="tt-icon tt-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="tt-icon tt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      {{ end }}
+    </div>
+  </div>
+</header>
+<script>
+(() => {
+  if (window.__lilyHeaderEnhanced) return;
+  window.__lilyHeaderEnhanced = true;
+
+  const hdr = document.querySelector('.site-header');
+  const btn = document.getElementById('masthead-toggle');
+  const isArticleRoute = () => Boolean(document.querySelector('article.article:not([data-lily-page-kind="page"])') || document.querySelector('.article-body'));
+
+  const setMasthead = (collapsed, persist) => {
+    if (!hdr || !btn) return;
+    hdr.dataset.masthead = collapsed ? 'collapsed' : 'expanded';
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    if (persist && !isArticleRoute()) {
+      try { localStorage.setItem('blog-masthead', collapsed ? 'collapsed' : 'expanded'); } catch {}
+    }
+  };
+
+  const syncForRoute = () => {
+    if (isArticleRoute()) {
+      setMasthead(true, false);
+    } else {
+      let saved = 'expanded';
+      try { saved = localStorage.getItem('blog-masthead') || 'expanded'; } catch {}
+      setMasthead(saved === 'collapsed', false);
+    }
+  };
+
+  btn?.addEventListener('click', () => setMasthead(hdr.dataset.masthead !== 'collapsed', true));
+  // Keep masthead state synced on EVERY PJAX navigation (Home <-> Article)
+  document.addEventListener('lily:page-ready', syncForRoute);
+  syncForRoute();
+
+  // '/' shortcut to focus search immediately (zero overhead)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    const inp = document.getElementById('search');
+    if (inp) { e.preventDefault(); inp.focus(); inp.select(); }
+  });
+})();
+</script>
+{{ end }}

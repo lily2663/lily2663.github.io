@@ -22,24 +22,26 @@ shareImage = "/share/lily-house.png"
 
 favicon = ""
 [params.theme]
-accent = "#7fb5b0"
-accentLight = "#a8d5d1"
-paper = "#fafaf8"
+allowLightMode = false
+glassBlur = false
+accent = "#1f7a6e"
+accentLight = "#d7ece8"
+paper = "#f6f5f1"
 panel = "#ffffff"
-ink = "#2c3e50"
-codeBackground = "#f8f9fa"
+ink = "#161e24"
+codeBackground = "#f1f3f2"
 fontPreset = "editorial"
 webFonts = false
 readingWidth = "standard"
 
-darkPaper = "#1a1a1a"
-darkPanel = "#242424"
-darkHover = "#2a2a2a"
-darkInk = "#e8e8e8"
-darkInkSoft = "#b8b8b8"
-darkMuted = "#888888"
-darkBorder = "#333333"
-darkCodeBackground = "#1e1e1e"
+darkPaper = "#0e1114"
+darkPanel = "#151a1f"
+darkHover = "#1c232a"
+darkInk = "#e6ecf0"
+darkInkSoft = "#a9b6c1"
+darkMuted = "#738290"
+darkBorder = "#252e37"
+darkCodeBackground = "#10151a"
 [params.welcome]
 enabled = true
 background = "/assets/img/optimized/wallpapers/welcome-1794382864835.webp"
@@ -52,7 +54,7 @@ titleAfter = " House"
 subtitle = "welcome"
 enterText = "Enter"
 hint = "Press any key or click to enter"
-particles = 30
+particles = 10
 
 [params.pet]
 enabled = true
@@ -66,17 +68,17 @@ petSize = 88
 panelHeight = 68
 
 [params.layout.desktop]
-pageWidth = 1200
+pageWidth = 1220
 pageGutter = 24
 cardPaddingAdjust = 0
 cardGapAdjust = 0
-cardRadius = 12
+cardRadius = 6
 
 [params.layout.mobile]
 pageGutter = 16
 cardPaddingAdjust = 0
 cardGapAdjust = 0
-cardRadius = 12
+cardRadius = 6
 headerLayout = "compact"
 headerTitleSize = 22
 headerPadding = 4
@@ -131,6 +133,11 @@ viewTransition = true
   name = "归档"
   url = "/archives/"
   weight = 25
+
+[[menus.main]]
+  name = "小游戏"
+  url = "/games/"
+  weight = 28
 
 [[menus.main]]
   name = "关于"

@@ -1,0 +1,98 @@
+{{- $cfg := .Config | default dict -}}
+{{- $title := $cfg.title | default "拉海洛方块" -}}
+{{- $mode := $cfg.defaultMode | default "reversal" -}}
+{{- $bgmUrl := $cfg.bgmUrl | default "/assets/audio/solaris-cubes.mp3" -}}
+{{- $bgmName := $cfg.bgmName | default "索拉里斯方块！" -}}
+<section class="lahai-arcade" data-lahai-root data-default-mode="{{ $mode }}" data-bgm-url="{{ $bgmUrl }}" data-bgm-name="{{ $bgmName }}">
+  <div class="lahai-topbar">
+    <div class="lahai-topbar__brand">
+      <img src="/assets/games/lahai-blocks/SP_IconMap_Activity_CubeEndless.png" alt="" class="lahai-topbar__icon">
+      <h2>{{ $title }}</h2>
+    </div>
+    <div class="lahai-topbar__controls">
+      <div class="lahai-seg" role="group" aria-label="旋转模式">
+        <button type="button" class="lahai-seg__btn is-active" data-lb-mode="reversal">可旋转</button>
+        <button type="button" class="lahai-seg__btn" data-lb-mode="classic">不可旋转</button>
+      </div>
+      <div class="lahai-seg" role="group" aria-label="损坏数据块">
+        <button type="button" class="lahai-seg__btn is-active" data-lb-damaged="0">纯净</button>
+        <button type="button" class="lahai-seg__btn" data-lb-damaged="4">障碍 ×4</button>
+        <button type="button" class="lahai-seg__btn" data-lb-damaged="6">障碍 ×6</button>
+      </div>
+      <button type="button" class="lahai-btn lahai-btn--primary" data-lb-restart>重开</button>
+    </div>
+  </div>
+
+  <div class="lahai-main">
+    <div class="lahai-board-col">
+      <div class="lahai-board-frame">
+        <canvas class="lahai-board-canvas" data-lb-board width="448" height="448"></canvas>
+        <div class="lahai-callout" data-lb-callout hidden>
+          <img src="" alt="" data-lb-callout-img>
+          <span data-lb-callout-text></span>
+        </div>
+        <div class="lahai-gameover" data-lb-gameover hidden>
+          <h3>无处可放</h3>
+          <p data-lb-gameover-summary>得分 0</p>
+          <button type="button" class="lahai-btn lahai-btn--primary" data-lb-restart>再来一局</button>
+        </div>
+      </div>
+
+      <div class="lahai-tray" data-lb-tray>
+        <div class="lahai-slot" data-lb-slot="0">
+          <canvas width="112" height="112" data-lb-piece="0"></canvas>
+          <button type="button" class="lahai-rot-btn" data-lb-rotate="0" title="R / 右键">↻</button>
+        </div>
+        <div class="lahai-slot" data-lb-slot="1">
+          <canvas width="112" height="112" data-lb-piece="1"></canvas>
+          <button type="button" class="lahai-rot-btn" data-lb-rotate="1" title="R / 右键">↻</button>
+        </div>
+        <div class="lahai-slot" data-lb-slot="2">
+          <canvas width="112" height="112" data-lb-piece="2"></canvas>
+          <button type="button" class="lahai-rot-btn" data-lb-rotate="2" title="R / 右键">↻</button>
+        </div>
+      </div>
+      <div class="lahai-hint">拖拽或点击放置 · R / 右键旋转</div>
+    </div>
+
+    <aside class="lahai-hud">
+      <div class="lahai-hud-card lahai-score-card">
+        <div class="lahai-hud-row">
+          <div>
+            <span class="lahai-hud-label">得分</span>
+            <strong class="lahai-hud-num" data-lb-score>0</strong>
+          </div>
+          <div>
+            <span class="lahai-hud-label">最高</span>
+            <strong class="lahai-hud-num lahai-hud-num--gold" data-lb-best>0</strong>
+          </div>
+        </div>
+        <div class="lahai-milestone">
+          <div class="lahai-milestone__top">
+            <span>第1511行</span>
+            <b data-lb-milestone-text>0 / 9999</b>
+          </div>
+          <div class="lahai-milestone__bar"><i data-lb-milestone-bar style="width:0%"></i></div>
+        </div>
+        <div class="lahai-substats">
+          <span>消除 <b data-lb-clears>0</b></span>
+          <span>连击 <b data-lb-combo>0</b></span>
+          <span>最高连击 <b data-lb-maxcombo>0</b></span>
+        </div>
+      </div>
+
+      <div class="lahai-hud-card lahai-bgm-card">
+        <div class="lahai-hud-label">BGM · <span data-lb-bgm-status>待机</span></div>
+        <div class="lahai-bgm-title">{{ $bgmName }}</div>
+        <div class="lahai-bgm-bar">
+          <button type="button" class="lahai-btn" data-lb-bgm-toggle>播放 / 暂停</button>
+          <button type="button" class="lahai-btn" data-lb-sfx-toggle>音效 开</button>
+        </div>
+        <label class="lahai-vol-row">
+          <span>音量</span>
+          <input type="range" min="0" max="100" value="45" data-lb-vol>
+        </label>
+      </div>
+    </aside>
+  </div>
+</section>

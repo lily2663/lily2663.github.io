@@ -1,0 +1,739 @@
+/* ==========================================================================
+ * lily'house — High-Transparency Liquid Glass + Editorial Structuralism
+ * - High-transparency liquid glass (no heavy opaque black slabs)
+ * - Daylight atmospheric veil + deep ink for crisp Light mode readability
+ * - Collapsible masthead (auto-collapsed on articles)
+ * - GPU-friendly scroll performance (tight blur, content-visibility, contain)
+ * ========================================================================== */
+
+:root {
+  --mint: #166c60;
+  --mint-dark: #0f5249;
+  --mint-light: rgba(22, 108, 96, 0.14);
+  --ink: #0f1720;
+  --ink-soft: #263544;
+  --muted: #4a5b6a;
+  --border: rgba(15, 23, 32, 0.13);
+  --hairline: rgba(15, 23, 32, 0.09);
+
+  /* High-transparency Liquid Glass — Light */
+  --glass-bg: rgba(255, 255, 255, 0.56);
+  --glass-bg-read: rgba(255, 255, 255, 0.68);
+  --glass-bg-header: rgba(255, 255, 255, 0.62);
+  --glass-spec: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --code-bg: rgba(244, 247, 246, 0.78);
+
+  --radius: 8px;
+  --radius-sm: 5px;
+  --shadow: 0 2px 10px rgba(15, 23, 32, 0.05);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 32, 0.09);
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+}
+
+[data-theme="dark"] {
+  --mint: #45c7b5;
+  --mint-dark: #68dfd0;
+  --mint-light: rgba(69, 199, 181, 0.16);
+  --ink: #f0f5f8;
+  --ink-soft: #c9d5df;
+  --muted: #93a3b1;
+  --border: rgba(255, 255, 255, 0.12);
+  --hairline: rgba(255, 255, 255, 0.08);
+
+  /* High-transparency Liquid Glass — Dark (airy, NEVER opaque black) */
+  --glass-bg: rgba(14, 20, 28, 0.50);
+  --glass-bg-read: rgba(12, 17, 24, 0.66);
+  --glass-bg-header: rgba(12, 17, 24, 0.80);
+  --glass-spec: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --code-bg: rgba(9, 13, 19, 0.72);
+
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.20);
+  --shadow-lg: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------- ZERO-LAG 120FPS ENGINE ---------- */
+/* 1. Kill full-screen infinite background drift animation (foundation.css watercolor-drift) */
+body::after {
+  animation: none !important;
+  will-change: auto !important;
+}
+/* Promote fixed wallpaper once so scrolling never repaints it */
+body::before {
+  transform: translateZ(0);
+}
+
+/* 2. Globally kill expensive backdrop-filter blur unless explicitly enabled in LilyMap */
+html:not([data-glass-blur="1"]) * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Isolate native #reading-progress bar so width updates never trigger page reflow */
+#reading-progress {
+  height: 2px;
+  background: linear-gradient(90deg, var(--mint), #e8cf94);
+  contain: strict;
+  will-change: width;
+}
+
+/* Isolate Tuanzi pet on its own tiny compositor layer (zero full-page repaint) */
+.tuanzi-pet,
+#tuanzi-pet,
+.pet-widget {
+  contain: layout style;
+  will-change: transform;
+}
+
+/* Disable root body color transitions when light mode is off */
+body {
+  transition: none;
+}
+
+/* ---------- Light Mode Readability Veil (keeps wallpaper vivid, softens dark spikes) ---------- */
+html:not([data-theme="dark"]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(247, 248, 246, 0.26);
+  pointer-events: none;
+}
+
+html:not([data-theme="dark"]) :is(.masthead-title, .section-title, .item-title, .post-header h1, .nav a, .lily-module__title) {
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- Focus & Selection ---------- */
+main:focus,
+#app:focus {
+  outline: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--mint) !important;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--mint) 26%, transparent);
+  color: var(--ink);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted) 38%, transparent);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--mint) 60%, transparent);
+}
+
+/* ---------- Collapsible Liquid-Glass Header ---------- */
+.site-header {
+  background: var(--glass-bg-header);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--glass-spec), var(--shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.masthead-collapse-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  opacity: 1;
+}
+.masthead-collapse-wrap > .masthead {
+  overflow: hidden;
+  min-height: 0;
+  transition: padding 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-header[data-masthead="collapsed"] .masthead-collapse-wrap {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+.site-header[data-masthead="collapsed"] .masthead {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.site-header[data-masthead="collapsed"] .topbar {
+  border-top-color: transparent;
+}
+
+.masthead {
+  padding: 12px 0 8px;
+}
+
+.masthead-top {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.masthead-title {
+  font-family: var(--serif);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  font-size: clamp(24px, 3.4vw, 30px);
+}
+
+.masthead-sub {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.topbar {
+  border-top: 1px solid var(--hairline);
+  padding: 7px 0;
+  transition: border-color 0.2s ease;
+}
+
+.nav { gap: 20px; }
+
+.nav a {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+}
+
+.nav a[aria-current="page"],
+.nav a.active {
+  color: var(--ink);
+  border-bottom-color: var(--mint);
+}
+
+.masthead-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.masthead-toggle:hover {
+  color: var(--mint-dark);
+  border-color: var(--mint);
+  background: var(--mint-light);
+}
+.masthead-toggle .mt-chevron {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.site-header[data-masthead="collapsed"] .masthead-toggle .mt-chevron {
+  transform: rotate(180deg);
+}
+
+.search {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  color: var(--ink);
+  font-size: 13px;
+  padding: 6px 11px;
+}
+.search::placeholder { color: var(--muted); }
+.search:focus {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mint) 18%, transparent);
+}
+
+/* ---------- Welcome Splash (Open Full-Bleed + Silky Pure-GPU Cross-Dissolve) ---------- */
+.welcome-splash {
+  transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.68s ease,
+              transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: opacity, transform;
+}
+.welcome-splash.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.035) !important;
+}
+
+/* Remove GPU-killing filter:blur(8px) transition on entire page; use pure-GPU opacity + subtle rise */
+body.splash-active .site-header,
+body.splash-active main,
+body.splash-active .site-footer {
+  filter: none !important;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body:not(.splash-active) .site-header,
+body:not(.splash-active) main,
+body:not(.splash-active) .site-footer {
+  filter: none !important;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+              transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.08s !important;
+}
+
+/* Seamless radial vignette directly over wallpaper — NO clunky box card */
+.welcome-splash::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 15, 22, 0.42) 0%,
+    rgba(10, 15, 22, 0.16) 58%,
+    rgba(10, 15, 22, 0.48) 100%
+  );
+}
+
+.welcome-content {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 36px 24px;
+  max-width: min(92vw, 860px);
+  animation: welcomeFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.welcome-title {
+  font-size: clamp(44px, 9.5vw, 88px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: #f4f8fb;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
+  margin-bottom: 20px;
+}
+.welcome-title .accent {
+  color: #62dfd0;
+  font-style: italic;
+}
+.welcome-title .accent::after {
+  height: 2.5px;
+  bottom: -6px;
+  background: linear-gradient(90deg, #45c7b5, #e8cf94);
+  border-radius: 2px;
+}
+
+.welcome-subtitle {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(18px, 3vw, 24px);
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: rgba(236, 244, 248, 0.84);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  margin-bottom: 48px;
+}
+
+.welcome-enter {
+  padding: 15px 54px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(69, 199, 181, 0.88) 0%, rgba(28, 128, 118, 0.90) 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: none;
+  box-shadow: 0 8px 28px rgba(22, 108, 96, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background 0.28s ease;
+}
+.welcome-enter:hover {
+  background: linear-gradient(135deg, rgba(84, 218, 200, 0.95) 0%, rgba(36, 152, 140, 0.95) 100%);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 34px rgba(69, 199, 181, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.welcome-hint {
+  margin-top: 32px;
+  font-size: 13.5px;
+  color: rgba(230, 240, 245, 0.72);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+  letter-spacing: 0.08em;
+}
+
+/* Replace heavy filter:blur(18px) on 30 particles with zero-cost soft radial-gradient orbs */
+.watercolor-dot {
+  filter: none !important;
+  background: radial-gradient(circle, var(--dot-color) 0%, transparent 70%) !important;
+}
+
+/* ---------- Home Layout & Performance-Optimized Liquid Glass Cards ---------- */
+body .lily-layout--home {
+  padding-top: 26px;
+  gap: 26px;
+}
+
+@media (min-width: 901px) {
+  body .lily-slot[data-lily-slot="home.sidebar"] {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-bottom: 48px;
+  }
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 0 0 14px;
+  padding: 11px 18px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--mint);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-spec), var(--shadow);
+}
+.section-title::after { display: none; }
+.section-title .count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.front-grid { gap: 14px; }
+
+.front-grid .post-item {
+  background: var(--glass-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--glass-spec), var(--shadow);
+  /* GPU scroll perf: isolate & skip off-screen paint */
+  contain: layout style paint;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 176px;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.front-grid .post-item:hover {
+  border-color: color-mix(in srgb, var(--mint) 48%, var(--border));
+  border-left-color: var(--mint);
+  transform: translateY(-2px);
+}
+
+.front-grid .post-item .item-title,
+.front-grid .post-item h2,
+.front-grid .post-item h3 {
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.front-grid .post-item p,
+.front-grid .post-item .excerpt {
+  color: var(--ink-soft);
+}
+
+.dateline {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+.dateline::before { content: none; }
+
+/* Wuthering Waves (鸣潮) Resonance Frequency Waveform Signature */
+.pixel-sprite {
+  top: 16px;
+  right: 18px;
+  width: 88px;
+  height: 32px;
+  image-rendering: auto;
+  filter: none !important;
+  opacity: 0.82;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.front-grid .post-item:hover .pixel-sprite {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+/* ---------- Tags ---------- */
+.tag {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--glass-bg) 85%, transparent);
+  color: var(--ink-soft);
+}
+.tag:hover {
+  border-color: var(--mint);
+  color: var(--mint-dark);
+  background: var(--mint-light);
+}
+
+/* ---------- Sidebar Modules (High-Transparency Liquid Glass) ---------- */
+body .lily-slot[data-lily-slot$=".sidebar"] > .lily-module {
+  background: var(--glass-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-spec), var(--shadow);
+  padding: 16px 18px;
+  contain: layout style;
+}
+
+body .lily-slot[data-lily-slot$=".sidebar"] > .lily-module + .lily-module {
+  margin-top: 14px;
+}
+
+body .lily-module__title {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* ---------- Pagination, Drawers, Friends, About (NO Heavy Black Wrapper!) ---------- */
+.article[data-lily-page-kind="page"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+}
+
+.about-card,
+.about-panel,
+.friend-card,
+.link-card,
+.links-grid > a,
+.post-pagination,
+.drawer-page__head,
+.drawer,
+.lily-layout--page > .lily-slot > .lily-module {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius);
+  box-shadow: var(--glass-spec), var(--shadow);
+}
+
+.lily-layout--page > .lily-slot > .lily-module {
+  padding: clamp(22px, 3vw, 34px);
+}
+
+.post-pagination__pages a {
+  font-family: var(--mono);
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+}
+.post-pagination__pages a[aria-current="page"] {
+  background: var(--mint);
+  color: #ffffff;
+}
+[data-theme="dark"] .post-pagination__pages a[aria-current="page"] {
+  color: #081312;
+}
+
+/* ---------- Blog Post / CTF Writeup Reading Surface ---------- */
+body .lily-layout--article {
+  padding-top: 22px;
+  gap: 36px;
+}
+
+.post-header {
+  text-align: left;
+  padding: 22px clamp(20px, 3vw, 34px) 20px;
+  margin-bottom: 18px;
+  background: var(--glass-bg-read);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--mint);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-spec), var(--shadow);
+}
+
+.post-header h1 {
+  font-size: clamp(24px, 3.3vw, 33px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 8px 0 12px;
+}
+.post-header .pc-tags { justify-content: flex-start; }
+.post-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+.article:not([data-lily-page-kind="page"]) {
+  background: var(--glass-bg-read);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(22px, 3vw, 34px) clamp(20px, 3vw, 34px);
+  box-shadow: var(--glass-spec), var(--shadow);
+  font-size: 15.8px;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+.toc,
+.toc-panel,
+.lily-toc {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--glass-spec), var(--shadow);
+}
+
+.back-to-top,
+#back-to-top,
+.scroll-top {
+  background: var(--glass-bg-read) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--glass-spec), var(--shadow) !important;
+  backdrop-filter: blur(6px);
+}
+.back-to-top:hover,
+#back-to-top:hover,
+.scroll-top:hover {
+  border-color: var(--mint) !important;
+  color: var(--mint-dark) !important;
+}
+
+.article h2 {
+  font-size: 1.46em;
+  margin-top: 2em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border);
+}
+.article h2::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 0.88em;
+  background: var(--mint);
+  margin-right: 10px;
+  vertical-align: -0.08em;
+  border-radius: 1px;
+}
+.article h3 { font-size: 1.2em; margin-top: 1.65em; }
+
+.article a {
+  color: var(--mint-dark);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--mint) 48%, transparent);
+  text-underline-offset: 3px;
+}
+.article a:hover { text-decoration-color: var(--mint); }
+
+.article blockquote {
+  border-left: 3px solid var(--mint);
+  background: color-mix(in srgb, var(--mint) 8%, transparent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-style: normal;
+  padding: 0.85em 1.25em;
+  color: var(--ink-soft);
+}
+
+.article code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--hairline);
+  background: var(--code-bg);
+}
+
+.article pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-top: 2px solid color-mix(in srgb, var(--mint) 55%, var(--border));
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  line-height: 1.62;
+}
+.article pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 13.5px;
+}
+
+.article table {
+  width: 100%;
+  display: table;
+  border-collapse: collapse;
+  border: none;
+  font-size: 14px;
+}
+.article th,
+.article td {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+}
+.article th {
+  background: color-mix(in srgb, var(--mint) 14%, transparent);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.article img {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Responsive & Reduced Motion ---------- */
+@media (max-width: 900px) {
+  body .lily-layout--home { padding-top: 18px; gap: 18px; }
+  .post-header { padding: 18px 18px 16px; }
+  .article:not([data-lily-page-kind="page"]) { padding: 20px 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

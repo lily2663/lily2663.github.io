@@ -1,0 +1,69 @@
+{{ define "main" }}
+{{- $games := .Site.Data.games.games | default slice -}}
+<section class="games-hub container" data-games-hub>
+  <div class="games-selector" role="tablist" aria-label="选择小游戏">
+    {{- range $idx, $g := $games }}
+    <button
+      type="button"
+      class="games-pill{{ if eq $idx 0 }} is-active{{ end }}"
+      role="tab"
+      aria-selected="{{ if eq $idx 0 }}true{{ else }}false{{ end }}"
+      data-game-select="{{ $g.id }}"
+      data-game-type="{{ $g.type }}"
+      data-game-url="{{ $g.url | default "" }}"
+    >
+      {{- with $g.icon }}<img class="games-pill__icon" src="{{ . }}" alt="" loading="lazy" decoding="async">{{ end }}
+      <span>{{ $g.name }}</span>
+    </button>
+    {{- end }}
+  </div>
+
+  <div class="games-stage">
+    {{- range $idx, $g := $games }}
+    <div class="games-panel" data-game-panel="{{ $g.id }}"{{ if ne $idx 0 }} hidden{{ end }}>
+      {{- if eq $g.id "lahai-blocks" }}
+        {{ partial "lily/modules/lahai-blocks/render.html" (dict "Page" $ "Config" (dict "title" $g.name "bgmUrl" $g.bgmUrl "bgmName" $g.bgmName)) }}
+      {{- else if eq $g.type "iframe" }}
+        <div class="games-iframe-wrap">
+          <div class="games-iframe-bar">
+            <span>{{ $g.name }}</span>
+            <a class="lahai-btn" href="{{ $g.url }}" target="_blank" rel="noopener">新窗口 ↗</a>
+          </div>
+          <iframe class="games-iframe" data-lazy-src="{{ $g.url }}" title="{{ $g.name }}" loading="lazy"></iframe>
+        </div>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+</section>
+<script>
+(() => {
+  const initHub = () => {
+    const hub = document.querySelector('[data-games-hub]');
+    if (!hub || hub.dataset.bound === '1') return;
+    hub.dataset.bound = '1';
+    const tabs = [...hub.querySelectorAll('[data-game-select]')];
+    const panels = [...hub.querySelectorAll('[data-game-panel]')];
+    const select = (id) => {
+      tabs.forEach((t) => {
+        const active = t.dataset.gameSelect === id;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((p) => {
+        const active = p.dataset.gamePanel === id;
+        p.hidden = !active;
+        if (active) {
+          const iframe = p.querySelector('iframe[data-lazy-src]');
+          if (iframe && !iframe.src) iframe.src = iframe.dataset.lazySrc;
+        }
+      });
+      document.dispatchEvent(new CustomEvent('lily:game-switched', { detail: { id } }));
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.gameSelect)));
+  };
+  document.addEventListener('lily:page-ready', initHub);
+  initHub();
+})();
+</script>
+{{ end }}

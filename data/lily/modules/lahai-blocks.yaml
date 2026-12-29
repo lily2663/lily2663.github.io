@@ -1,0 +1,52 @@
+apiVersion: lily-module/v1
+id: lahai-blocks
+name: 拉海洛方块
+version: 1.0.0
+category: interactive
+icon: "◈"
+description: 拉海洛方块无尽模式模块。
+context: any
+allowedSlots:
+  - home.sidebar
+  - home.main
+  - page.sidebar
+  - page.main
+  - article.after
+template:
+  partial: lily/modules/lahai-blocks/render.html
+assets:
+  styles:
+    - lily/modules/lahai-blocks.css
+  scripts:
+    - lily/modules/lahai-blocks.js
+defaults:
+  title: 拉海洛方块
+  defaultMode: reversal
+  bgmUrl: /assets/audio/solaris-cubes.mp3
+  bgmName: 索拉里斯方块！
+schema:
+  title:
+    type: string
+    label: 模块标题
+    help: 显示在侧栏卡片顶部。
+  subtitle:
+    type: string
+    label: 副标题
+    help: 简短说明文案。
+  defaultMode:
+    type: select
+    label: 默认玩法模式
+    help: 逆转版支持方块旋转，经典原版还原初代不可旋转设定。
+    options:
+      - value: reversal
+        label: 拉海洛方块 · 逆转（可旋转）
+      - value: classic
+        label: 初代原版（不可旋转 · 硬核理疗）
+  bgmUrl:
+    type: url
+    label: 背景音乐地址 (BGM)
+    help: 默认使用网易云原版《索拉里斯方块！》，也可填本地静态音频如 /assets/audio/solaris-cubes.mp3。
+  bgmName:
+    type: string
+    label: BGM 曲名显示
+    help: 显示在游戏控制台顶部。

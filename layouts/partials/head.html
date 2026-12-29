@@ -1,0 +1,177 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- $isArticle := and .IsPage (eq .Section "posts") -}}
+{{- /* term 页的标题可能是非确定性的：同一标签存在不同大小写写法时，
+      Hugo 会在两者间摇摆（实测 tags/wp 在 WP 与 Wp 之间变化）。
+      用确定性规则派生的显示名覆盖它，保证重复构建一致。 */ -}}
+{{- $pageTitle := cond .IsHome .Site.Title .Title -}}
+{{- with partial "seo/term-title.html" (dict "page" .) -}}{{- $pageTitle = . -}}{{- end -}}
+{{- $pageURL := .Permalink -}}
+{{- /* Read the pager prepared by the list module; calling .Paginator here
+      would freeze the unfiltered collection before module settings apply. */ -}}
+{{- with .Store.Get "lily-pager" -}}
+  {{- $pageURL = .URL | absURL -}}
+  {{- if gt .PageNumber 1 }}{{ $pageTitle = printf "%s · 第 %d 页" $pageTitle .PageNumber }}{{ end -}}
+{{- end -}}
+{{- /* 描述走唯一事实来源：保护判断先于任何正文/摘要访问。
+       auto-body 回退的 160 码点预算在 seo/description.html 内统一处理。 */ -}}
+{{- $descriptionResult := partial "seo/description.html" . -}}
+{{- $description := $descriptionResult.text -}}
+{{- if not $description -}}
+  {{- $description = .Site.Params.description | default .Site.Title | plainify | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- end -}}
+<meta name="description" content="{{ $description }}">
+{{ if or (eq .Kind "404") (eq .Layout "search") }}<meta name="robots" content="noindex,follow">{{ end }}
+<meta name="theme-color" content="{{ .Site.Params.theme.accent | default "#7FB5B0" }}">
+<link rel="canonical" href="{{ $pageURL }}">
+{{- $rss := .OutputFormats.Get "RSS" -}}
+{{- if not $rss }}{{ $rss = .Site.Home.OutputFormats.Get "RSS" }}{{ end -}}
+{{- with $rss }}
+<link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">
+{{- end }}
+<title>{{ $pageTitle }}{{ if not .IsHome }} · {{ .Site.Title }}{{ end }}</title>
+{{- /* 分享图走唯一解析 partial：文章 shareImage → cover → 站点 shareImage → 头像。
+      受保护页面不读取文章专用图，避免未审阅素材外泄。
+      尺寸只在真实读到本站资源元数据时输出，未知时不伪造。 */ -}}
+{{- $share := partial "seo/share-image.html" (dict "page" . "site" .Site) -}}
+{{- $shareURL := $share.url -}}
+<meta property="og:type" content="{{ if $isArticle }}article{{ else }}website{{ end }}">
+<meta property="og:site_name" content="{{ .Site.Title }}">
+<meta property="og:title" content="{{ $pageTitle }}">
+<meta property="og:description" content="{{ $description }}">
+<meta property="og:url" content="{{ $pageURL }}">
+{{- with $shareURL }}
+<meta property="og:image" content="{{ . }}">
+{{- if gt $share.width 0 }}<meta property="og:image:width" content="{{ $share.width }}"><meta property="og:image:height" content="{{ $share.height }}">{{ end }}
+{{- with $share.mime }}<meta property="og:image:type" content="{{ . }}">{{ end }}
+{{- /* Hugo minify 会在某些情况下把属性值改写为单引号并解码实体，
+       此时值里的 > 或 ' 会截断标签、产出非法 HTML（实测：标题含 <tag> 时被截断）。
+       分享图的 alt 只需「能被读屏朗读的页面名」，因此移除会破坏属性的字符，
+       而不是依赖转义层去猜 minify 行为。 */ -}}
+{{- $altSafe := $pageTitle | replaceRE `[<>"']` "" -}}
+<meta property="og:image:alt" content="{{ $altSafe }}">
+{{- end }}
+<meta property="og:locale" content="zh_CN">
+{{ if $isArticle }}<meta property="article:published_time" content="{{ .PublishDate.Format "2006-01-02T15:04:05Z07:00" }}"><meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ end }}
+<meta name="twitter:card" content="{{ $share.cardType }}">
+<meta name="twitter:title" content="{{ $pageTitle }}">
+<meta name="twitter:description" content="{{ $description }}">
+{{- with $shareURL }}
+<meta name="twitter:image" content="{{ . }}">
+{{- end }}
+{{ partial "site-icon.html" . }}
+{{- if .Site.Params.theme.webFonts -}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Noto+Serif+SC:wght@400;600;700;900&display=swap"></noscript>
+{{- end -}}
+{{- $themeStyles := slice
+  "css/theme/foundation.css"
+  "css/theme/header.css"
+  "css/theme/layout.css"
+  "css/theme/content.css"
+  "css/theme/pages.css"
+  "css/theme/discovery.css"
+  "css/theme/search.css"
+  "css/theme/enhancements.css"
+  "css/theme/responsive.css"
+  "css/theme/lightbox.css"
+  "css/theme/welcome.css"
+  "css/theme/pet.css"
+  "css/theme/comments.css"
+  "css/theme/subscription.css"
+-}}
+{{- $themeCss := slice -}}
+{{- range $themeStyles -}}{{- with resources.Get . -}}{{- $themeCss = $themeCss | append . -}}{{- end -}}{{- end -}}
+{{- /* Compatibility extension point: a site-level assets/css/style.css is appended last. */ -}}
+{{- with resources.Get "css/style.css" -}}{{- $themeCss = $themeCss | append . -}}{{- end -}}
+{{- $style := $themeCss | resources.Concat "css/theme.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+{{- with resources.Get "css/hugo.css" -}}
+  {{- $style := . | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+{{- end -}}
+{{- /* Lily 模块 CSS：显式读取 manifest 声明的资源。
+      resources.Match 不会可靠地枚举主题与站点覆盖层的所有资源，
+      所以模块资源以协议 manifest 为唯一事实来源。 */ -}}
+{{- $lilyCss := slice -}}
+{{- with resources.Get "lily/core/tokens.css" }}{{ $lilyCss = $lilyCss | append . }}{{ end -}}
+{{- with resources.Get "lily/core/base.css" }}{{ $lilyCss = $lilyCss | append . }}{{ end -}}
+{{- $moduleStyles := slice -}}
+{{- range $_, $module := hugo.Data.lily.modules -}}
+  {{- range $module.assets.styles | default slice -}}
+    {{- if not (in $moduleStyles .) }}{{ $moduleStyles = $moduleStyles | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- range sort $moduleStyles -}}{{ with resources.Get . }}{{ $lilyCss = $lilyCss | append . }}{{ end }}{{- end -}}
+{{- if gt (len $lilyCss) 0 -}}
+  {{- $lilyBundle := $lilyCss | resources.Concat "css/lily.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $lilyBundle.RelPermalink }}" integrity="{{ $lilyBundle.Data.Integrity }}">
+{{- end -}}
+{{- $theme := .Site.Params.theme | default dict -}}
+{{- $fontPreset := $theme.fontPreset | default "editorial" -}}
+{{- $readingWidth := $theme.readingWidth | default "standard" -}}
+{{- $layout := .Site.Params.layout | default dict -}}
+{{- $desktopLayout := $layout.desktop | default dict -}}
+{{- $mobileLayout := $layout.mobile | default dict -}}
+<style id="site-theme-overrides">
+  :root {
+    {{- with $theme.accent }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--mint:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.accentLight }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--mint-light:{{ . }};{{ end }}{{ end -}}
+    {{- if eq $fontPreset "modern" }}--serif:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;--sans:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;{{ end -}}
+    {{- if eq $fontPreset "classic" }}--serif:Georgia,"Noto Serif SC",serif;--sans:Georgia,"Noto Serif SC",serif;{{ end -}}
+    {{- if eq $readingWidth "compact" }}--readw:680px;{{ else if eq $readingWidth "wide" }}--readw:800px;{{ else }}--readw:720px;{{ end -}}
+    --maxw:{{ $desktopLayout.pageWidth | default 1200 | int }}px;
+    --page-gutter:{{ $desktopLayout.pageGutter | default 24 | int }}px;
+    --card-padding-adjust:{{ $desktopLayout.cardPaddingAdjust | default 0 | int }}px;
+    --card-gap-adjust:{{ $desktopLayout.cardGapAdjust | default 0 | int }}px;
+    --radius:{{ $desktopLayout.cardRadius | default 12 | int }}px;
+    --lily-radius-md:{{ $desktopLayout.cardRadius | default 12 | int }}px;
+    --mobile-header-title-size:{{ $mobileLayout.headerTitleSize | default 22 | int }}px;
+    --mobile-header-padding:{{ $mobileLayout.headerPadding | default 4 | int }}px;
+  }
+  @media (max-width: 640px) {
+    :root {
+      --page-gutter:{{ $mobileLayout.pageGutter | default 16 | int }}px;
+      --card-padding-adjust:{{ $mobileLayout.cardPaddingAdjust | default 0 | int }}px;
+      --card-gap-adjust:{{ $mobileLayout.cardGapAdjust | default 0 | int }}px;
+      --radius:{{ $mobileLayout.cardRadius | default 12 | int }}px;
+      --lily-radius-md:{{ $mobileLayout.cardRadius | default 12 | int }}px;
+    }
+  }
+  :root:not([data-theme="dark"]) {
+    {{- with $theme.paper }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--bg:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.panel }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--bg-card:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.ink }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--ink:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.codeBackground }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--code-bg:{{ . }};{{ end }}{{ end -}}
+  }
+  :root[data-theme="dark"] {
+    {{- with $theme.darkPaper }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--bg:{{ . }};--lily-bg-page:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.darkPanel }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--bg-card:{{ . }};--lily-bg-card:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.darkHover }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--bg-hover:{{ . }};--lily-bg-hover:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.darkInk }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--ink:{{ . }};--lily-color-text:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.darkInkSoft }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--ink-soft:{{ . }};--lily-color-text-soft:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.darkMuted }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--muted:{{ . }};--lily-color-muted:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.darkBorder }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--border:{{ . }};--code-border:{{ . }};--lily-color-border:{{ . }};{{ end }}{{ end -}}
+    {{- with $theme.darkCodeBackground }}{{ if findRE `^#[0-9A-Fa-f]{6}$` . }}--code-bg:{{ . }};--lily-bg-code:{{ . }};{{ end }}{{ end -}}
+  }
+</style>
+{{- $allowLight := true -}}{{- with .Site.Params.theme }}{{- if isset . "allowlightmode" }}{{- $allowLight = .allowlightmode -}}{{- end }}{{- end -}}
+{{- $glassBlur := false -}}{{- with .Site.Params.theme }}{{- if isset . "glassblur" }}{{- $glassBlur = .glassblur -}}{{- end }}{{- end -}}
+<script>(()=>{const d=document.documentElement;d.dataset.glassBlur='{{ if $glassBlur }}1{{ else }}0{{ end }}';const allowLight={{ if $allowLight }}true{{ else }}false{{ end }};if(!allowLight){d.dataset.theme='dark';return;}let theme;try{theme=localStorage.getItem('blog-theme');}catch{}d.dataset.theme=theme==='light'||theme==='dark'?theme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+{{- $viewTransitions := true -}}
+{{- with .Site.Params.features }}{{ if isset . "viewTransition" }}{{ $viewTransitions = .viewTransition }}{{ end }}{{ end -}}
+{{ if not $viewTransitions }}<style>@view-transition { navigation: none; }</style>{{ end }}
+{{- $schema := dict "@context" "https://schema.org" "@type" (cond $isArticle "BlogPosting" (cond .IsHome "WebSite" "WebPage")) "name" $pageTitle "description" $description "url" $pageURL "inLanguage" .Site.Language.Lang -}}
+{{- with $shareURL }}{{ $schema = merge $schema (dict "image" .) }}{{ end -}}
+{{- if $isArticle -}}
+  {{- $articleSchema := dict "headline" .Title "datePublished" (.PublishDate.Format "2006-01-02T15:04:05Z07:00") "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00") "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink) "author" (dict "@type" "Person" "name" .Site.Params.author) "publisher" (dict "@type" "Organization" "name" .Site.Title) -}}
+  {{- $schema = merge $schema $articleSchema -}}
+{{- end -}}
+<script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
+{{- /* Keep print overrides after every screen stylesheet and inline theme value. */ -}}
+{{- with resources.Get "css/theme/print.css" -}}
+  {{- $print := . | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}" media="print">
+{{- end -}}
