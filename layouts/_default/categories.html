@@ -1,0 +1,49 @@
+{{ define "main" }}
+{{- $drawers := hugo.Data.lily.drawers.drawers | default slice -}}
+<section class="drawer-page" aria-labelledby="drawer-page-title">
+  <header class="drawer-page__head page-bar">
+    <div class="page-bar__main">
+      <h1 id="drawer-page-title">分类</h1>
+      {{- if $drawers }}<span class="page-bar__count">{{ len $drawers }} 个分类</span>{{ end }}
+    </div>
+    {{- if $drawers }}
+    <div class="page-bar__tools">
+      <nav class="page-bar__pills" aria-label="快速定位分类">
+        {{- range $drawers }}
+        <a class="page-pill" href="#{{ .id }}" data-drawer-jump="{{ .id }}">{{ .title }}</a>
+        {{- end }}
+      </nav>
+      <button type="button" class="page-pill page-pill--action" data-drawer-toggle-all aria-pressed="false">展开全部</button>
+    </div>
+    {{- end }}
+  </header>
+  {{ if $drawers }}
+  <div class="drawer-list">
+    {{ range $drawers }}
+      {{- $pages := slice -}}
+      {{- range .posts -}}
+        {{- $file := strings.TrimPrefix "content/" . -}}
+        {{- range site.RegularPages -}}
+          {{- if and (eq .Section "posts") (eq (replace .File.Path "\\" "/") $file) }}{{ $pages = $pages | append . }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+      <details class="drawer" id="{{ .id }}">
+        <summary class="drawer__handle">
+          <span class="drawer__icon" aria-hidden="true">▥</span>
+          <span class="drawer__heading"><strong>{{ .title }}</strong>{{ with .description }}<small>{{ . }}</small>{{ end }}</span>
+          <span class="drawer__count">{{ len $pages }} 篇</span>
+          <span class="drawer__chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="drawer__body">
+          {{ if $pages }}<div class="front-grid" data-drawer-grid>{{ range $pages }}{{ partial "post-card.html" . }}{{ end }}</div>
+          {{ if gt (len $pages) 10 }}<nav class="drawer__pagination" data-drawer-pagination aria-label="{{ .title }}文章翻页"><button type="button" data-drawer-prev disabled>← 上一页</button><span data-drawer-page>1 / {{ div (add (len $pages) 9) 10 }}</span><button type="button" data-drawer-next>下一页 →</button></nav>{{ end }}
+          {{ else }}<p class="drawer__empty">暂无文章。</p>{{ end }}
+        </div>
+      </details>
+    {{ end }}
+  </div>
+  {{ else }}
+  <div class="drawer-page__empty">暂无分类。</div>
+  {{ end }}
+</section>
+{{ end }}

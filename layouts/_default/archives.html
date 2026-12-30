@@ -1,0 +1,42 @@
+{{ define "main" }}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- $posts = where $posts "Draft" false -}}
+{{- $posts = where $posts "PublishDate" "le" now -}}
+{{- $posts = where $posts "Date" "le" now -}}
+{{- $groups := $posts.GroupByDate "2006" "desc" -}}
+<section class="archives-page" aria-labelledby="archives-title" data-archive-total="{{ len $posts }}">
+  <header class="archives-page__head page-bar">
+    <div class="page-bar__main">
+      <h1 id="archives-title">{{ .Title }}</h1>
+      <span class="page-bar__count">{{ len $posts }} 篇</span>
+    </div>
+    {{- if gt (len $groups) 1 }}
+    <nav class="page-bar__pills" aria-label="按年份跳转">
+      {{- range $groups }}
+      <a class="page-pill" href="#archive-year-{{ .Key }}">{{ .Key }}</a>
+      {{- end }}
+    </nav>
+    {{- end }}
+  </header>
+  {{ if $posts }}
+    {{ range $groups }}
+    <section class="archive-year" aria-labelledby="archive-year-{{ .Key }}" data-archive-year="{{ .Key }}">
+      <h2 id="archive-year-{{ .Key }}">{{ .Key }} <span>{{ len .Pages }} 篇</span></h2>
+      <ol class="archive-list">
+        {{ range .Pages.ByDate.Reverse }}
+        <li class="archive-entry">
+          <a class="archive-link" href="{{ .RelPermalink }}">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01月02日" }}</time>
+            <span class="archive-title">{{ .Title }}</span>
+            {{ if .Params.protected }}<span class="lock-chip">受保护</span>{{ end }}
+          </a>
+        </li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+  {{ else }}
+    <p class="archive-empty">还没有已发布的文章。<a href="{{ site.Home.RelPermalink }}">回到首页</a></p>
+  {{ end }}
+</section>
+{{ end }}

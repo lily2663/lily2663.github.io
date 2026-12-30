@@ -1,0 +1,14 @@
+{{- $cfg := .Config -}}
+<section class="not-found"><p class="kicker">404</p><h1>{{ $cfg.title | default "页面不存在" }}</h1><p>{{ $cfg.description | default "链接可能已失效或页面已移动。" }}</p>
+{{- if .Page.Site.Params.search.enabled }}
+<form class="not-found__search" action="{{ "/search/" | relURL }}" method="get" role="search" aria-label="搜索文章">
+  <label class="sr-only" for="not-found-search">搜索文章</label>
+  <input id="not-found-search" name="q" type="search" placeholder="搜索文章标题或关键词" required>
+  <button type="submit">搜索</button>
+</form>
+{{- end }}
+<nav class="not-found__paths" aria-label="继续浏览">
+  <a class="not-found-link" href="/">{{ $cfg.action | default "回到首页" }}</a>
+  {{ with .Page.Site.GetPage "/archives" }}<a href="{{ .RelPermalink }}">文章归档</a>{{ end }}
+  {{ with .Page.Site.GetPage "/tags" }}<a href="{{ .RelPermalink }}">标签</a>{{ end }}
+</nav></section>

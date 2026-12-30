@@ -1,0 +1,79 @@
+{{ define "main" }}
+{{- $homeFeed := site.Home.OutputFormats.Get "RSS" -}}
+{{- $limit := site.Config.Services.RSS.Limit -}}
+{{- $recent := partial "feeds/published-posts.html" (dict "pages" site.RegularPages "limit" (cond (ge $limit 1) $limit 10)) -}}
+
+{{- $tagFeeds := slice -}}
+{{- range site.Taxonomies.tags -}}
+  {{- $term := .Page -}}
+  {{- $termFeed := $term.OutputFormats.Get "RSS" -}}
+  {{- if $termFeed -}}
+    {{- $public := partial "feeds/published-posts.html" (dict "pages" $term.RegularPages) -}}
+    {{- if gt (len $public) 0 -}}
+      {{- $tagFeeds = $tagFeeds | append (dict "title" $term.Title "link" $term.RelPermalink "feed" $termFeed.RelPermalink "count" (len $public)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<section class="subscription-page" data-subscription-page aria-labelledby="subscription-title">
+  <header class="subscription-page__head page-bar">
+    <div class="page-bar__main">
+      <h1 class="subscription-page__title" id="subscription-title">{{ .Title }}</h1>
+      <span class="page-bar__count">RSS</span>
+    </div>
+  </header>
+
+  {{- if $homeFeed }}
+  <section class="subscription-page__block" aria-labelledby="subscription-all">
+    <h2 class="subscription-page__heading" id="subscription-all">全站 RSS</h2>
+    <div class="subscription-page__row">
+      <code class="subscription-page__address" id="subscription-feed-url">{{ $homeFeed.Permalink }}</code>
+      <button
+        type="button"
+        class="subscription-page__button"
+        data-subscription-copy="subscription-feed-url"
+        aria-describedby="subscription-copy-status">复制地址</button>
+      <a class="subscription-page__button subscription-page__button--ghost"
+         href="{{ $homeFeed.RelPermalink }}" type="application/rss+xml" data-no-pjax>打开 XML</a>
+    </div>
+    <p class="subscription-page__status" id="subscription-copy-status" role="status" aria-live="polite"></p>
+  </section>
+  {{- else }}
+  <section class="subscription-page__block" aria-labelledby="subscription-off">
+    <h2 class="subscription-page__heading" id="subscription-off">未启用 RSS</h2>
+  </section>
+  {{- end }}
+
+  {{- if $tagFeeds }}
+  <section class="subscription-page__block" aria-labelledby="subscription-tags">
+    <h2 class="subscription-page__heading" id="subscription-tags">按标签</h2>
+    <ul class="subscription-page__tags">
+      {{- range $tagFeeds }}
+      <li class="subscription-page__tag">
+        <a class="subscription-page__tag-link" href="{{ .link }}">{{ .title }}</a>
+        <span class="subscription-page__count">{{ .count }} 篇</span>
+        <a class="subscription-page__tag-feed" href="{{ .feed }}" type="application/rss+xml" data-no-pjax aria-label="订阅标签 {{ .title }}">RSS</a>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- if $recent }}
+  <section class="subscription-page__block" aria-labelledby="subscription-recent">
+    <h2 class="subscription-page__heading" id="subscription-recent">最近文章</h2>
+    <ol class="subscription-page__list">
+      {{- range $recent }}
+      <li class="subscription-page__item">
+        <a class="subscription-page__item-link" href="{{ .RelPermalink }}">
+          <span class="subscription-page__item-title">{{ .Title }}</span>
+          <time class="subscription-page__item-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
+        </a>
+        {{- if .Params.protected }}<span class="lock-chip">加密</span>{{ end }}
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+</section>
+{{ end }}

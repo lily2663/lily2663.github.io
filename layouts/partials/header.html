@@ -82,8 +82,19 @@
   };
 
   const syncForRoute = () => {
+    const onSearchPage = location.pathname.startsWith('/search');
+    if (document.readyState === 'loading') {
+      // Main <article> is not parsed yet; preserve SSR masthead/TOC state to prevent CLS flash.
+      if (hdr && hdr.dataset.masthead !== 'collapsed') {
+        let saved = 'expanded';
+        try { saved = localStorage.getItem('blog-masthead') || 'expanded'; } catch {}
+        if (saved === 'collapsed') setMasthead(true, false);
+      }
+      setMobileSearch(onSearchPage || Boolean(searchInp && searchInp.value.trim()), false);
+      return;
+    }
     const onArticle = isArticleRoute();
-    const hasToc = onArticle && Boolean(document.querySelector('.toc-wrap .toc-link, .toc-wrap .toc'));
+    const hasToc = onArticle && Boolean(document.querySelector('.toc-wrap:not([hidden]) .toc-link, .toc-wrap:not([hidden]) .toc'));
     if (tocBtn) tocBtn.hidden = !hasToc;
     if (onArticle) {
       setMasthead(true, false);
@@ -92,7 +103,6 @@
       try { saved = localStorage.getItem('blog-masthead') || 'expanded'; } catch {}
       setMasthead(saved === 'collapsed', false);
     }
-    const onSearchPage = location.pathname.startsWith('/search');
     setMobileSearch(onSearchPage || Boolean(searchInp && searchInp.value.trim()), false);
   };
 
@@ -114,17 +124,41 @@
     }
     const tocWrap = document.querySelector('.toc-wrap');
     if (tocWrap) {
+      const scrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       tocWrap.classList.add('open');
-      tocWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      tocWrap.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
     }
   });
 
   // Auto-close mobile hub drawer after tapping a TOC link or tag inside it
   document.addEventListener('click', (e) => {
-    if (!document.body.classList.contains('mobile-hub-open')) return;
-    const link = e.target.closest?.('#app .lily-slot[data-lily-slot$=".sidebar"] .toc-link');
-    if (link) {
-      document.querySelector('.mobile-hub-close')?.click();
+    if (document.body.classList.contains('mobile-hub-open')) {
+      const link = e.target.closest?.('#app .lily-slot[data-lily-slot$=".sidebar"] .toc-link');
+      if (link) document.querySelector('.mobile-hub-close')?.click();
+    }
+
+    // Categories drawer quick-jump & expand/collapse all (PJAX-safe delegation)
+    const jump = e.target.closest?.('[data-drawer-jump]');
+    if (jump) {
+      const targetId = jump.getAttribute('data-drawer-jump');
+      const target = targetId && document.getElementById(targetId);
+      if (target && target.tagName === 'DETAILS') {
+        e.preventDefault();
+        const scrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        target.open = true;
+        target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+      }
+      return;
+    }
+
+    const toggleAll = e.target.closest?.('[data-drawer-toggle-all]');
+    if (toggleAll) {
+      const drawers = [...document.querySelectorAll('.drawer-list > details.drawer')];
+      if (!drawers.length) return;
+      const shouldOpen = drawers.some((d) => !d.open);
+      drawers.forEach((d) => { d.open = shouldOpen; });
+      toggleAll.setAttribute('aria-pressed', shouldOpen ? 'true' : 'false');
+      toggleAll.textContent = shouldOpen ? '收起全部' : '展开全部';
     }
   });
 
@@ -224,9 +258,9 @@
       setMobileSearch(false, false);
       return;
     }
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.isComposing || e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     if (searchInp) {
       e.preventDefault();
       setMobileSearch(true, true);

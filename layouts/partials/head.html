@@ -60,6 +60,19 @@
 <meta name="twitter:image" content="{{ . }}">
 {{- end }}
 {{ partial "site-icon.html" . }}
+{{- $preloadBg := "" -}}
+{{- with .Site.Params.welcome -}}
+  {{- $allowLightPreload := true -}}
+  {{- with $.Site.Params.theme }}{{ if isset . "allowlightmode" }}{{ $allowLightPreload = .allowlightmode }}{{ end }}{{ end -}}
+  {{- if not $allowLightPreload -}}
+    {{- $preloadBg = .backgroundDark | default .background -}}
+  {{- else -}}
+    {{- $preloadBg = .background -}}
+  {{- end -}}
+{{- end -}}
+{{- if and $preloadBg (not (findRE `(?i)\.(mp4|webm|mov|m4v)(\?.*)?$` $preloadBg)) -}}
+<link rel="preload" as="image" href="{{ $preloadBg }}" fetchpriority="high">
+{{- end -}}
 {{- if .Site.Params.theme.webFonts -}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

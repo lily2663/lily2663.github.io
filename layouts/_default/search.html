@@ -1,0 +1,21 @@
+{{ define "main" }}
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+<section class="search-page" data-search-page aria-labelledby="search-page-title">
+  <header class="search-page__head page-bar">
+    <div class="page-bar__main">
+      <h1 id="search-page-title" data-search-title>{{ .Title }}</h1>
+      <span class="page-bar__count" data-search-count>{{ len $posts }} 篇</span>
+    </div>
+    {{ if .Site.Params.search.enabled }}
+    <span class="search-page__hint" data-search-hint><a href="#search">在顶栏输入关键词</a>，按 <kbd>/</kbd> 聚焦</span>
+    {{ end }}
+  </header>
+  {{ if .Site.Params.search.enabled }}
+  <div class="front-grid" id="post-grid" data-post-grid data-post-total="{{ len $posts }}"></div>
+  <p class="search-empty" hidden></p>
+  <noscript><p>站内搜索需要 JavaScript，可浏览<a href="{{ "/posts/" | relURL }}">文章列表</a>或<a href="{{ "/tags/" | relURL }}">标签</a>。</p></noscript>
+  {{ else }}
+  <p>站内搜索未启用，可浏览<a href="{{ "/posts/" | relURL }}">文章列表</a>或<a href="{{ "/tags/" | relURL }}">标签</a>。</p>
+  {{ end }}
+</section>
+{{ end }}
